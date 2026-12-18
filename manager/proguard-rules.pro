@@ -59,3 +59,10 @@
 -repackageclasses rikka.shizuku
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+-dontwarn androidx.window.extensions.**
+-dontwarn androidx.window.sidecar.**
+
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
