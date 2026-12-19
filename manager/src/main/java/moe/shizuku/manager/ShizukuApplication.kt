@@ -6,9 +6,9 @@ import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import com.topjohnwu.superuser.Shell
 import moe.shizuku.manager.ktx.logd
+import moe.shizuku.manager.utils.LocaleController
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 import rikka.core.util.BuildUtils.atLeast30
-import rikka.material.app.LocaleDelegate
 
 lateinit var application: ShizukuApplication
 
@@ -31,7 +31,7 @@ class ShizukuApplication : Application() {
 
     private fun init(context: Context?) {
         ShizukuSettings.initialize(context)
-        LocaleDelegate.defaultLocale = ShizukuSettings.getLocale()
+        LocaleController.applyStoredLocale()
         AppCompatDelegate.setDefaultNightMode(ShizukuSettings.getNightMode())
     }
 

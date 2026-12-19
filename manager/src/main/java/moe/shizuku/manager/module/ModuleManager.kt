@@ -4,6 +4,8 @@ import android.content.Context
 import android.os.Process
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import moe.shizuku.manager.R
+import moe.shizuku.manager.application
 import rikka.shizuku.Shizuku
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
@@ -151,7 +153,7 @@ object ModuleManager {
                     tempDir
                 } else {
                     tempDir.listFiles()?.firstOrNull { it.isDirectory && File(it, "module.prop").exists() }
-                        ?: error("无效模块：压缩包内未找到 module.prop")
+                        ?: error(string(R.string.module_error_invalid_no_prop))
                 }
 
                 val props = Properties().apply {
@@ -159,7 +161,7 @@ object ModuleManager {
                 }
                 val id = props.getProperty("id")?.trim()?.replace(Regex("[^a-zA-Z0-9._-]"), "_")
                     ?.takeIf { it.isNotEmpty() }
-                    ?: error("无效模块：module.prop 缺少 id")
+                    ?: error(string(R.string.module_error_invalid_no_id))
 
                 val explicitShizuku = props.getProperty("type")?.trim()?.equals("shizuku", ignoreCase = true) == true
                 val hasRunnable = File(moduleRoot, "action.sh").exists() ||
@@ -169,7 +171,7 @@ object ModuleManager {
                     "system", "vendor", "product", "zygisk", "post-fs-data.sh", "sepolicy.rule"
                 ).any { File(moduleRoot, it).exists() }
                 if (isKsuSystemOnly) {
-                    error("这是 KernelSU/Magisk 系统挂载模块，Shizuku 无法挂载系统分区")
+                    error(string(R.string.module_error_ksu_system))
                 }
 
                 val targetDir = File(modulesRoot(context), id)
@@ -178,7 +180,7 @@ object ModuleManager {
                 makeWorldReadableExecutable(targetDir)
 
                 listModules(context).firstOrNull { it.id == id }
-                    ?: error("安装后未能读取模块信息")
+                    ?: error(string(R.string.module_error_read_after_install))
             } finally {
                 tempDir.deleteRecursively()
             }
@@ -209,24 +211,28 @@ object ModuleManager {
         File(dir, "module.prop").writeText(
             """
             id=$id
-            name=Shizuku 工具箱
+            name=${context.getString(R.string.demo_module_name)}
             version=v1.0.0
             versionCode=1
             type=shizuku
             author=Shizuku Miuix
-            description=演示模块：支持 action.sh 脚本运行与 KSU 标准 WebUI（直接调用 UID 2000 Shell）
+            description=${context.getString(R.string.demo_module_description)}
             """.trimIndent()
         )
 
+        val actionUser = context.getString(R.string.demo_module_action_user, "___VALUE___").replace("___VALUE___", "\$(id)")
+        val actionModel = context.getString(R.string.demo_module_action_model, "___VALUE___").replace("___VALUE___", "\$(getprop ro.product.model)")
+        val actionAndroid = context.getString(R.string.demo_module_action_android, "___VALUE___").replace("___VALUE___", "\$(getprop ro.build.version.release)")
+        val actionPackages = context.getString(R.string.demo_module_action_packages, "___VALUE___").replace("___VALUE___", "\$(pm list packages | wc -l)")
         File(dir, "action.sh").writeText(
             """
             #!/system/bin/sh
-            echo "=== Shizuku 模块执行环境 ==="
-            echo "当前用户: $(id)"
-            echo "设备型号: $(getprop ro.product.model)"
-            echo "Android 版本: $(getprop ro.build.version.release)"
-            echo "已安装应用数: $(pm list packages | wc -l)"
-            echo "执行完成!"
+            echo "${escapeShell(context.getString(R.string.demo_module_action_header))}"
+            echo "${escapeShell(actionUser)}"
+            echo "${escapeShell(actionModel)}"
+            echo "${escapeShell(actionAndroid)}"
+            echo "${escapeShell(actionPackages)}"
+            echo "${escapeShell(context.getString(R.string.demo_module_action_done))}"
             """.trimIndent()
         )
 
@@ -235,11 +241,11 @@ object ModuleManager {
         File(webroot, "index.html").writeText(
             """
             <!DOCTYPE html>
-            <html lang="zh-CN">
+            <html lang="${escapeHtml(context.resources.configuration.locales[0].toLanguageTag())}">
             <head>
               <meta charset="UTF-8" />
               <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-              <title>UID 2000 工具箱</title>
+              <title>${escapeHtml(context.getString(R.string.demo_module_webui_title))}</title>
               <style>
                 body { font-family: system-ui, sans-serif; margin: 0; padding: 18px; background: #101216; color: #f1f5f9; }
                 .card { background: #1c2028; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
@@ -251,16 +257,16 @@ object ModuleManager {
             </head>
             <body>
               <div class="card">
-                <h2>UID 2000 WebUI 示例</h2>
-                <p>通过 KSU 兼容的 ksu.exec() 接口直接在网页中调用 Shizuku Shell</p>
-                <button onclick="runCmd('id')">查看当前 UID</button>
-                <button onclick="runCmd('pm list packages -3 | head -n 15')">前15个第三方应用</button>
-                <button onclick="runCmd('dumpsys battery')">查看电池状态</button>
+                <h2>${escapeHtml(context.getString(R.string.demo_module_webui_heading))}</h2>
+                <p>${escapeHtml(context.getString(R.string.demo_module_webui_summary))}</p>
+                <button onclick="runCmd('id')">${escapeHtml(context.getString(R.string.demo_module_webui_uid))}</button>
+                <button onclick="runCmd('pm list packages -3 | head -n 15')">${escapeHtml(context.getString(R.string.demo_module_webui_packages))}</button>
+                <button onclick="runCmd('dumpsys battery')">${escapeHtml(context.getString(R.string.demo_module_webui_battery))}</button>
               </div>
-              <pre id="out">点击上方按钮以 UID 2000 执行命令...</pre>
+              <pre id="out">${escapeHtml(context.getString(R.string.demo_module_webui_placeholder))}</pre>
               <script>
                 function runCmd(cmd) {
-                  document.getElementById('out').textContent = '执行中: ' + cmd + ' ...';
+                  document.getElementById('out').textContent = ${jsString(context.getString(R.string.demo_module_webui_running, "___CMD___"))}.replace('___CMD___', cmd);
                   var cb = '__cb_' + Date.now();
                   window[cb] = function(code, stdout, stderr) {
                     delete window[cb];
@@ -289,7 +295,7 @@ object ModuleManager {
     suspend fun runUid2000Command(command: String, workingDir: String? = null): CommandResult {
         return withContext(Dispatchers.IO) {
             if (!Shizuku.pingBinder()) {
-                return@withContext CommandResult(-1, "", "Shizuku 服务未运行，请先启动服务")
+                return@withContext CommandResult(-1, "", string(R.string.module_error_service_not_running))
             }
             try {
                 val method = Shizuku::class.java.getDeclaredMethod(
@@ -329,9 +335,33 @@ object ModuleManager {
     suspend fun runModuleAction(module: ShizukuModule): CommandResult {
         val actionFile = File(module.dirPath, "action.sh")
         if (!actionFile.exists()) {
-            return CommandResult(-1, "", "该模块没有 action.sh")
+            return CommandResult(-1, "", string(R.string.module_error_no_action))
         }
         return runUid2000Command("sh \"${actionFile.absolutePath}\"", module.dirPath)
+    }
+
+    private fun string(id: Int, vararg args: Any): String {
+        return if (args.isEmpty()) application.getString(id) else application.getString(id, *args)
+    }
+
+    private fun escapeShell(value: String): String {
+        return value.replace("\\", "\\\\").replace("\"", "\\\"")
+    }
+
+    private fun escapeHtml(value: String): String {
+        return value
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace("\"", "&quot;")
+    }
+
+    private fun jsString(value: String): String {
+        return "\"" + value
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+            .replace("\n", "\\n")
+            .replace("\r", "\\r") + "\""
     }
 
     fun triggerEnabledServicesAsync(context: Context) {

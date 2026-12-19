@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -82,6 +83,7 @@ class AboutActivity : AppActivity() {
 @Composable
 private fun AboutScreen(onBack: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scrollBehavior = MiuixScrollBehavior()
     val layoutDirection = LocalLayoutDirection.current
     val isInDark = isShizukuDarkTheme()
@@ -205,7 +207,7 @@ private fun AboutScreen(onBack: () -> Unit) {
                         colors = CardDefaults.defaultColors(color = cardBg)
                     ) {
                         ArrowPreference(
-                            title = "在 GitHub 查看源码",
+                            title = stringResource(R.string.about_view_source_github),
                             onClick = {
                                 CustomTabsHelper.launchUrlOrCopy(
                                     context,
@@ -224,7 +226,7 @@ private fun AboutScreen(onBack: () -> Unit) {
                             onClick = {
                                 CustomTabsHelper.launchUrlOrCopy(
                                     context,
-                                    context.getString(R.string.translation_url)
+                                    resources.getString(R.string.translation_url)
                                 )
                             }
                         )

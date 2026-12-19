@@ -166,4 +166,151 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="dialog_requesting_legacy_message"><![CDATA[<b>%1$s</b> has modern Shizuku support, but it\'s requesting legacy Shizuku. This could because Shizuku is not running, please check in Shizuku app.<p>Legacy Shizuku has been deprecated since March 2019.]]></string>
     <string name="dialog_requesting_legacy_button_open_shizuku">Open Shizuku</string>
 
+    <!-- Language -->
+    <string name="follow_system">Follow system</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_superuser">Superuser</string>
+    <string name="nav_modules">Modules</string>
+
+    <!-- Home dashboard -->
+    <string name="home_status_unknown">Unknown</string>
+    <string name="home_status_disabled">Disabled</string>
+    <string name="home_seccomp_locked">Locked</string>
+    <string name="home_seccomp_filtered">Filtered</string>
+    <string name="home_selinux_enforcing">Enforcing</string>
+    <string name="home_selinux_permissive">Permissive</string>
+    <string name="home_info_api_kernel">API / kernel service</string>
+    <string name="home_info_api_running">API %1$s.%2$s (latest %3$s.%4$s)</string>
+    <string name="home_info_api_stopped">Service not running · Manager v%1$s</string>
+    <string name="home_info_device_model">Device model</string>
+    <string name="home_info_android_version">Android version</string>
+    <string name="home_info_fingerprint">System fingerprint</string>
+    <string name="home_info_selinux">SELinux status</string>
+    <string name="home_info_seccomp">Seccomp status</string>
+    <string name="home_mode_adb_limited">ADB · Permission limited</string>
+    <string name="home_tap_to_choose_start">Tap here to choose a start method</string>
+    <string name="home_status_working">Working</string>
+    <string name="home_status_working_limited">Working (permission limited)</string>
+    <string name="home_status_not_running">Not running</string>
+    <string name="home_status_version">Version: API %1$s.%2$s</string>
+    <string name="home_tap_card_to_start">Tap the card to start Shizuku</string>
+
+    <!-- Superuser -->
+    <string name="superuser_refreshing">Refreshing…</string>
+    <string name="superuser_refresh">Refresh</string>
+    <string name="superuser_service_not_running">Shizuku service is not running</string>
+    <string name="superuser_adb_limited">ADB permission limited</string>
+    <string name="superuser_start_first">Start the Shizuku service on the Home tab first</string>
+    <string name="superuser_search">Search app name or package name</string>
+    <string name="superuser_adb_limited_banner">Currently in limited ADB mode. Authorized apps can still use basic shell permissions</string>
+    <string name="superuser_empty">No apps have requested Shizuku permission</string>
+    <string name="superuser_no_match">No matching apps</string>
+    <string name="permission_denied">Permission denied</string>
+
+    <!-- Modules -->
+    <string name="modules_install">Install module</string>
+    <string name="modules_search">Search module name or description</string>
+    <string name="modules_empty">No Shizuku modules installed yet</string>
+    <string name="modules_no_match">No matching modules</string>
+    <string name="modules_empty_summary">Import zip modules compatible with Shizuku</string>
+    <string name="modules_install_demo">Install built-in sample module</string>
+    <string name="modules_toast_installed">Installed module: %1$s</string>
+    <string name="modules_toast_install_failed">Installation failed</string>
+    <string name="modules_toast_demo_installed">Sample module installed</string>
+    <string name="modules_running_action">Running %1$s/action.sh as UID 2000…</string>
+    <string name="modules_toast_uninstalled">Uninstalled: %1$s</string>
+    <string name="modules_install_summary">Choose a module package to load into Shizuku Ultra</string>
+    <string name="modules_install_from_zip">Install from a local .zip file</string>
+    <string name="modules_install_from_url">Download and install from URL</string>
+    <string name="modules_install_demo_toolbox">Install sample module (Shizuku toolbox)</string>
+    <string name="modules_download_title">Download module from URL</string>
+    <string name="modules_download_summary">Enter a standard module .zip download URL</string>
+    <string name="modules_downloading">Downloading…</string>
+    <string name="modules_download_and_install">Download and install</string>
+    <string name="modules_toast_download_failed">Download failed</string>
+    <string name="modules_output_title">Module output</string>
+    <string name="modules_badge_shizuku">Shizuku module</string>
+    <string name="modules_badge_ksu">KSU compatible</string>
+    <string name="modules_ksu_overlay_note">Note: System mount directories detected. Under Shizuku only scripts and WebUI take effect</string>
+    <string name="modules_run">Run</string>
+    <string name="modules_uninstall">Uninstall</string>
+    <string name="modules_error_cannot_read_file">Unable to read the selected file</string>
+    <string name="action_close">Close</string>
+    <string name="module_webui_title">Module WebUI</string>
+
+    <!-- Module manager errors -->
+    <string name="module_error_invalid_no_prop">Invalid module: module.prop was not found in the archive</string>
+    <string name="module_error_invalid_no_id">Invalid module: module.prop is missing id</string>
+    <string name="module_error_ksu_system">This is a KernelSU/Magisk system mount module. Shizuku cannot mount system partitions</string>
+    <string name="module_error_read_after_install">Failed to read module info after installation</string>
+    <string name="module_error_service_not_running">Shizuku service is not running. Start the service first</string>
+    <string name="module_error_no_action">This module has no action.sh</string>
+
+    <!-- Sample module -->
+    <string name="demo_module_name">Shizuku toolbox</string>
+    <string name="demo_module_description">Sample module: run action.sh scripts and a KSU-standard WebUI that calls the UID 2000 shell</string>
+    <string name="demo_module_action_header">=== Shizuku module environment ===</string>
+    <string name="demo_module_action_user">Current user: %1$s</string>
+    <string name="demo_module_action_model">Device model: %1$s</string>
+    <string name="demo_module_action_android">Android version: %1$s</string>
+    <string name="demo_module_action_packages">Installed apps: %1$s</string>
+    <string name="demo_module_action_done">Done!</string>
+    <string name="demo_module_webui_title">UID 2000 toolbox</string>
+    <string name="demo_module_webui_heading">UID 2000 WebUI sample</string>
+    <string name="demo_module_webui_summary">Call the Shizuku shell from this page through the KSU-compatible ksu.exec() API</string>
+    <string name="demo_module_webui_uid">Show current UID</string>
+    <string name="demo_module_webui_packages">First 15 third-party apps</string>
+    <string name="demo_module_webui_battery">Show battery status</string>
+    <string name="demo_module_webui_placeholder">Tap a button above to run a command as UID 2000…</string>
+    <string name="demo_module_webui_running">Running: %1$s …</string>
+
+    <!-- New settings UI -->
+    <string name="settings_theme">Theme settings</string>
+    <string name="settings_theme_summary">Light/dark mode, Monet colors, blur, scale, and bottom bar</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="settings_feature_unsupported">This feature is not supported in the current running mode</string>
+    <string name="settings_adb_root">ADB Root</string>
+    <string name="settings_adb_root_summary">Run the adbd daemon with root privileges</string>
+    <string name="settings_adb_root_enabled">ADB Root enabled</string>
+    <string name="settings_adb_root_disabled">ADB Root disabled</string>
+    <string name="settings_adb_root_failed">Switch failed: su permission was not granted</string>
+    <string name="settings_webview_debug">WebView debugging</string>
+    <string name="settings_webview_debug_summary">Useful for debugging module WebUI. Enable only when needed</string>
+    <string name="settings_send_logs">Send logs</string>
+    <string name="settings_send_logs_summary">Export and share Shizuku runtime logs</string>
+    <string name="settings_logs_unreadable">Unable to read logs</string>
+    <string name="settings_about_summary">View version information and source code</string>
+    <string name="settings_language_summary">Choose the app language</string>
+
+    <!-- Theme settings -->
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_enable_monet">Enable Monet colors</string>
+    <string name="theme_section_interface">Interface</string>
+    <string name="theme_blur">Blur</string>
+    <string name="theme_blur_summary">Enable blur on the top and bottom bars</string>
+    <string name="theme_ui_scale">UI scale</string>
+    <string name="theme_ui_scale_summary">Adjust the global display scale</string>
+    <string name="theme_section_navigation">Navigation</string>
+    <string name="theme_floating_bar">Floating bottom bar</string>
+    <string name="theme_floating_bar_summary">Enable the liquid glass capsule floating navigation bar</string>
+    <string name="theme_nav_badge">Navigation bar badge</string>
+    <string name="theme_nav_badge_summary">Show the number of authorized apps on the navigation bar</string>
+
+    <!-- Start Shizuku -->
+    <string name="start_wireless_summary">Start the service directly via wireless debugging without connecting to a computer (recommended)</string>
+    <string name="start_pair_title">Wireless debugging pairing</string>
+    <string name="start_pair_summary">Pair with the device\'s wireless debugging first</string>
+    <string name="start_adb_title">Start by connecting to a computer (ADB)</string>
+    <string name="start_adb_summary">Copy the adb shell start command and run it on a computer</string>
+    <string name="start_root_title">Start directly on a rooted device</string>
+    <string name="start_root_summary">Use root permission to start or restart Shizuku</string>
+    <string name="start_guide_summary">View the detailed Android wireless debugging guide</string>
+    <string name="action_next">Next</string>
+
+    <!-- About -->
+    <string name="about_view_source_github">View source code on GitHub</string>
+
 </resources>

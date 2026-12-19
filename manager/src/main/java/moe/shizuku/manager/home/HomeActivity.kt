@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -53,6 +54,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.adb.AdbPairingTutorialActivity
 import moe.shizuku.manager.app.AppActivity
@@ -261,18 +263,18 @@ private fun MainRootScreen(
     }
 
     val navTabs = listOf(
-        Triple("主页", Icons.Rounded.Cottage, 0),
+        Triple(stringResource(R.string.nav_home), Icons.Rounded.Cottage, 0),
         Triple(
-            "超级用户",
+            stringResource(R.string.nav_superuser),
             Icons.Rounded.Security,
             if (isRunning && UiSettings.enableNavBadge) grantedCount else 0
         ),
         Triple(
-            "模块",
+            stringResource(R.string.nav_modules),
             Icons.Rounded.Extension,
             if (UiSettings.enableNavBadge) enabledModuleCount else 0
         ),
-        Triple("设置", Icons.Rounded.Settings, 0)
+        Triple(stringResource(R.string.settings_title), Icons.Rounded.Settings, 0)
     )
 
     Scaffold(
