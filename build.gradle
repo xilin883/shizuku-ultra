@@ -26,8 +26,44 @@ subprojects {
 apply from: 'api/manifest.gradle'
 def gitCommitId = 'git rev-parse --short HEAD'.execute([], project.rootDir).text.trim()
 def gitCommitCount = Integer.parseInt('git rev-list --count HEAD'.execute([], project.rootDir).text.trim())
-def baseVersionName = "0.1"
+
+def runGit = { List<String> args ->
+    def proc = (['git'] + args).execute([], project.rootDir)
+    def stdout = new StringBuilder()
+    def stderr = new StringBuilder()
+    proc.waitForProcessOutput(stdout, stderr)
+    return [exit: proc.exitValue(), out: stdout.toString().trim()]
+}
+
+def releaseTag = null
+def githubRefType = System.getenv('GITHUB_REF_TYPE')
+def githubRefName = System.getenv('GITHUB_REF_NAME')
+if (githubRefType == 'tag' && githubRefName?.startsWith('v')) {
+    releaseTag = githubRefName
+} else {
+    def exactTag = runGit(['describe', '--tags', '--exact-match', '--match', 'v*', 'HEAD'])
+    if (exactTag.exit == 0 && exactTag.out) {
+        releaseTag = exactTag.out
+    }
+}
+
+def resolvedVersionName
+if (releaseTag) {
+    resolvedVersionName = releaseTag.startsWith('v') ? releaseTag.substring(1) : releaseTag
+} else {
+    def baseVersionName = '0.1'
+    def latestTag = runGit(['describe', '--tags', '--abbrev=0', '--match', 'v*', 'HEAD'])
+    if (latestTag.exit == 0 && latestTag.out) {
+        def stripped = latestTag.out.startsWith('v') ? latestTag.out.substring(1) : latestTag.out
+        def parts = stripped.split('\\.')
+        if (parts.length >= 2 && parts[0] ==~ /\d+/ && parts[1] ==~ /\d+/) {
+            baseVersionName = "${parts[0]}.${parts[1]}"
+        }
+    }
+    resolvedVersionName = "${baseVersionName}.${gitCommitCount}.${gitCommitId}"
+}
+
 ext {
     versionCode = 100 + gitCommitCount
-    versionName = "${baseVersionName}.${gitCommitCount}.${gitCommitId}"
+    versionName = resolvedVersionName
 }
