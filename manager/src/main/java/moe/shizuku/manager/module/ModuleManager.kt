@@ -292,40 +292,52 @@ object ModuleManager {
         }
     }
 
+    private fun startPrivilegedProcess(cmd: Array<String>, workingDir: String?): java.lang.Process {
+        val uid = runCatching { Shizuku.getUid() }.getOrDefault(-1)
+        val effectiveDir = if (
+            uid != 0 &&
+            workingDir != null &&
+            (workingDir.startsWith("/data/user/") || workingDir.startsWith("/data/data/"))
+        ) {
+            "/data/local/tmp"
+        } else {
+            workingDir
+        }
+        val method = Shizuku::class.java.getDeclaredMethod(
+            "newProcess",
+            Array<String>::class.java,
+            Array<String>::class.java,
+            String::class.java
+        )
+        method.isAccessible = true
+        return method.invoke(null, cmd, null, effectiveDir) as java.lang.Process
+    }
+
+    private fun collectProcessResult(process: java.lang.Process): CommandResult {
+        val outBytes = ByteArrayOutputStream()
+        val errBytes = ByteArrayOutputStream()
+        val t1 = Thread { process.inputStream.copyTo(outBytes) }
+        val t2 = Thread { process.errorStream.copyTo(errBytes) }
+        t1.start()
+        t2.start()
+        val code = process.waitFor()
+        t1.join(3000)
+        t2.join(3000)
+        return CommandResult(
+            exitCode = code,
+            stdout = outBytes.toString("UTF-8").trimEnd(),
+            stderr = errBytes.toString("UTF-8").trimEnd()
+        )
+    }
+
     suspend fun runUid2000Command(command: String, workingDir: String? = null): CommandResult {
         return withContext(Dispatchers.IO) {
             if (!Shizuku.pingBinder()) {
                 return@withContext CommandResult(-1, "", string(R.string.module_error_service_not_running))
             }
             try {
-                val method = Shizuku::class.java.getDeclaredMethod(
-                    "newProcess",
-                    Array<String>::class.java,
-                    Array<String>::class.java,
-                    String::class.java
-                )
-                method.isAccessible = true
-                val process = method.invoke(
-                    null,
-                    arrayOf("sh", "-c", command),
-                    null,
-                    workingDir
-                ) as java.lang.Process
-
-                val outBytes = ByteArrayOutputStream()
-                val errBytes = ByteArrayOutputStream()
-                val t1 = Thread { process.inputStream.copyTo(outBytes) }
-                val t2 = Thread { process.errorStream.copyTo(errBytes) }
-                t1.start()
-                t2.start()
-                val code = process.waitFor()
-                t1.join(3000)
-                t2.join(3000)
-                CommandResult(
-                    exitCode = code,
-                    stdout = outBytes.toString("UTF-8").trimEnd(),
-                    stderr = errBytes.toString("UTF-8").trimEnd()
-                )
+                val process = startPrivilegedProcess(arrayOf("sh", "-c", command), workingDir)
+                collectProcessResult(process)
             } catch (tr: Throwable) {
                 CommandResult(-1, "", tr.message ?: tr.toString())
             }
@@ -337,7 +349,26 @@ object ModuleManager {
         if (!actionFile.exists()) {
             return CommandResult(-1, "", string(R.string.module_error_no_action))
         }
-        return runUid2000Command("sh \"${actionFile.absolutePath}\"", module.dirPath)
+        val uid = runCatching { Shizuku.getUid() }.getOrDefault(-1)
+        if (uid == 0) {
+            return runUid2000Command("sh \"${actionFile.absolutePath}\"", module.dirPath)
+        }
+        return withContext(Dispatchers.IO) {
+            if (!Shizuku.pingBinder()) {
+                return@withContext CommandResult(-1, "", string(R.string.module_error_service_not_running))
+            }
+            try {
+                val script = actionFile.readText(Charsets.UTF_8).replace("\r\n", "\n")
+                val process = startPrivilegedProcess(arrayOf("sh", "-s"), "/data/local/tmp")
+                process.outputStream.use { os ->
+                    os.write(script.toByteArray(Charsets.UTF_8))
+                    os.flush()
+                }
+                collectProcessResult(process)
+            } catch (tr: Throwable) {
+                CommandResult(-1, "", tr.message ?: tr.toString())
+            }
+        }
     }
 
     private fun string(id: Int, vararg args: Any): String {
@@ -368,17 +399,20 @@ object ModuleManager {
         if (!Shizuku.pingBinder()) return
         if (!servicesTriggered.compareAndSet(false, true)) return
         Thread {
+            val uid = runCatching { Shizuku.getUid() }.getOrDefault(-1)
             listModules(context).filter { it.enabled && it.hasService }.forEach { mod ->
                 val svc = File(mod.dirPath, "service.sh")
                 runCatching {
-                    val method = Shizuku::class.java.getDeclaredMethod(
-                        "newProcess",
-                        Array<String>::class.java,
-                        Array<String>::class.java,
-                        String::class.java
-                    )
-                    method.isAccessible = true
-                    method.invoke(null, arrayOf("sh", svc.absolutePath), null, mod.dirPath)
+                    if (uid == 0) {
+                        startPrivilegedProcess(arrayOf("sh", svc.absolutePath), mod.dirPath)
+                    } else {
+                        val script = svc.readText(Charsets.UTF_8).replace("\r\n", "\n")
+                        val process = startPrivilegedProcess(arrayOf("sh", "-s"), "/data/local/tmp")
+                        process.outputStream.use { os ->
+                            os.write(script.toByteArray(Charsets.UTF_8))
+                            os.flush()
+                        }
+                    }
                 }
             }
         }.start()
