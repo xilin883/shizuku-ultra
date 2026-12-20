@@ -94,9 +94,10 @@ class AdbPairingService : Service() {
                 }
             }
             stopAction -> {
+                stopSearch()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
-                null
+                return START_NOT_STICKY
             }
             else -> {
                 return START_NOT_STICKY
@@ -115,7 +116,14 @@ class AdbPairingService : Service() {
                 }
             }
         }
-        return START_REDELIVER_INTENT
+        return START_NOT_STICKY
+    }
+
+    override fun onTimeout(startId: Int) {
+        Log.w(tag, "Foreground service timeout, stopping pairing service")
+        stopSearch()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf(startId)
     }
 
     private fun startSearch() {
@@ -148,6 +156,7 @@ class AdbPairingService : Service() {
                 AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
             } catch (e: Throwable) {
                 e.printStackTrace()
+                handleResult(false, e)
                 return@launch
             }
 
@@ -164,6 +173,7 @@ class AdbPairingService : Service() {
     }
 
     private fun handleResult(success: Boolean, exception: Throwable?) {
+        stopSearch()
         stopForeground(STOP_FOREGROUND_REMOVE)
 
         val title: String
@@ -174,8 +184,6 @@ class AdbPairingService : Service() {
 
             title = getString(R.string.notification_adb_pairing_succeed_title)
             text = getString(R.string.notification_adb_pairing_succeed_text)
-
-            stopSearch()
         } else {
             title = getString(R.string.notification_adb_pairing_failed_title)
 
