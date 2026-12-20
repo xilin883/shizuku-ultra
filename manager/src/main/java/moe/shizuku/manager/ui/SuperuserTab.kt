@@ -35,6 +35,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -69,6 +71,7 @@ fun SuperuserTab(
     bottomBarPadding: PaddingValues
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scrollBehavior = MiuixScrollBehavior()
     val serviceRes by homeModel.serviceStatus.observeAsState()
     val packagesRes by appsModel.packages.observeAsState()
@@ -106,8 +109,8 @@ fun SuperuserTab(
         topBar = {
             BlurredBar(blurBackdrop) {
                 TopAppBar(
-                    title = "超级用户",
-                    subtitle = if (isRefreshing) "刷新中..." else "",
+                    title = stringResource(R.string.nav_superuser),
+                    subtitle = if (isRefreshing) stringResource(R.string.superuser_refreshing) else "",
                     color = if (blurBackdrop != null) Color.Transparent else MiuixTheme.colorScheme.surface,
                     scrollBehavior = scrollBehavior,
                     actions = {
@@ -119,7 +122,7 @@ fun SuperuserTab(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Refresh,
-                                    contentDescription = "手动刷新",
+                                    contentDescription = stringResource(R.string.superuser_refresh),
                                     tint = MiuixTheme.colorScheme.onSurface
                                 )
                             }
@@ -139,12 +142,12 @@ fun SuperuserTab(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = if (!status.isRunning) "Shizuku 服务未运行" else "ADB 权限受限",
+                        text = if (!status.isRunning) stringResource(R.string.superuser_service_not_running) else stringResource(R.string.superuser_adb_limited),
                         fontSize = 17.sp,
                         color = MiuixTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "请先在主页启动 Shizuku 服务",
+                        text = stringResource(R.string.superuser_start_first),
                         fontSize = 13.sp,
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.padding(top = 6.dp)
@@ -171,7 +174,7 @@ fun SuperuserTab(
                 item(key = "search_bar") {
                     TextField(
                         state = searchState,
-                        label = "搜索应用名称或包名",
+                        label = stringResource(R.string.superuser_search),
                         useLabelAsPlaceholder = true,
                         leadingIcon = {
                             Icon(
@@ -202,7 +205,7 @@ fun SuperuserTab(
                 item(key = "adb_limited_banner") {
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            text = "当前处于受限 ADB 模式，已授权应用仍可使用基础 Shell 权限",
+                            text = stringResource(R.string.superuser_adb_limited_banner),
                             fontSize = 13.sp,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
@@ -220,7 +223,7 @@ fun SuperuserTab(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = if (query.isEmpty()) "暂无申请 Shizuku 权限的应用" else "没有匹配的应用",
+                                text = if (query.isEmpty()) stringResource(R.string.superuser_empty) else stringResource(R.string.superuser_no_match),
                                 fontSize = 14.sp,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                             )
@@ -249,7 +252,7 @@ fun SuperuserTab(
                                     } catch (e: SecurityException) {
                                         Toast.makeText(
                                             context,
-                                            e.message ?: "Permission denied",
+                                            e.message ?: resources.getString(R.string.permission_denied),
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     }

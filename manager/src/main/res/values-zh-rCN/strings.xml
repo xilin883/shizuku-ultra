@@ -128,4 +128,151 @@
     <string name="home_app_management_empty">已请求或声明 Shizuku 的应用程序将显示在此处。</string>
     <string name="home_adb_is_limited_title">您需要进行额外的步骤</string>
     <string name="home_adb_is_limited_description">您的设备制造商限制了 adb 的权限，使用 Shizuku 的应用无法正常工作。\n\n通常，在“开发者选项”中调整一些选项即可解除此限制。请阅读帮助来了解具体的操作方式。\n\n您可能需要重新启动 Shizuku 以使操作生效。</string>
+
+    <!-- Language -->
+    <string name="follow_system">跟随系统</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">主页</string>
+    <string name="nav_superuser">超级用户</string>
+    <string name="nav_modules">模块</string>
+
+    <!-- Home dashboard -->
+    <string name="home_status_unknown">未知</string>
+    <string name="home_status_disabled">已禁用</string>
+    <string name="home_seccomp_locked">锁定中</string>
+    <string name="home_seccomp_filtered">管控中</string>
+    <string name="home_selinux_enforcing">执行中</string>
+    <string name="home_selinux_permissive">准许</string>
+    <string name="home_info_api_kernel">API / 内核服务</string>
+    <string name="home_info_api_running">API %1$s.%2$s (最新 %3$s.%4$s)</string>
+    <string name="home_info_api_stopped">服务未启动 · 管理器 v%1$s</string>
+    <string name="home_info_device_model">设备型号</string>
+    <string name="home_info_android_version">Android 版本</string>
+    <string name="home_info_fingerprint">系统指纹</string>
+    <string name="home_info_selinux">SELinux 状态</string>
+    <string name="home_info_seccomp">Seccomp 状态</string>
+    <string name="home_mode_adb_limited">ADB · 权限受限</string>
+    <string name="home_tap_to_choose_start">点击此处选择启动方式</string>
+    <string name="home_status_working">工作中</string>
+    <string name="home_status_working_limited">工作中 (权限受限)</string>
+    <string name="home_status_not_running">未运行</string>
+    <string name="home_status_version">版本: API %1$s.%2$s</string>
+    <string name="home_tap_card_to_start">点击卡片启动 Shizuku</string>
+
+    <!-- Superuser -->
+    <string name="superuser_refreshing">刷新中...</string>
+    <string name="superuser_refresh">手动刷新</string>
+    <string name="superuser_service_not_running">Shizuku 服务未运行</string>
+    <string name="superuser_adb_limited">ADB 权限受限</string>
+    <string name="superuser_start_first">请先在主页启动 Shizuku 服务</string>
+    <string name="superuser_search">搜索应用名称或包名</string>
+    <string name="superuser_adb_limited_banner">当前处于受限 ADB 模式，已授权应用仍可使用基础 Shell 权限</string>
+    <string name="superuser_empty">暂无申请 Shizuku 权限的应用</string>
+    <string name="superuser_no_match">没有匹配的应用</string>
+    <string name="permission_denied">权限被拒绝</string>
+
+    <!-- Modules -->
+    <string name="modules_install">安装模块</string>
+    <string name="modules_search">搜索模块名称或描述</string>
+    <string name="modules_empty">尚未安装任何 Shizuku 模块</string>
+    <string name="modules_no_match">没有匹配的模块</string>
+    <string name="modules_empty_summary">支持导入兼容 Shizuku 的 zip 模块</string>
+    <string name="modules_install_demo">安装内置示例模块</string>
+    <string name="modules_toast_installed">已安装模块: %1$s</string>
+    <string name="modules_toast_install_failed">安装失败</string>
+    <string name="modules_toast_demo_installed">已安装示例模块</string>
+    <string name="modules_running_action">正在以 UID 2000 执行 %1$s/action.sh ...</string>
+    <string name="modules_toast_uninstalled">已卸载: %1$s</string>
+    <string name="modules_install_summary">选择要加载到 Shizuku Ultra 的模块包</string>
+    <string name="modules_install_from_zip">从本地 .zip 文件安装</string>
+    <string name="modules_install_from_url">从 URL 下载安装（热更包）</string>
+    <string name="modules_install_demo_toolbox">安装示例模块 (Shizuku 工具箱)</string>
+    <string name="modules_download_title">从 URL 下载模块</string>
+    <string name="modules_download_summary">输入标准模块 .zip 下载地址</string>
+    <string name="modules_downloading">下载中...</string>
+    <string name="modules_download_and_install">下载并安装</string>
+    <string name="modules_toast_download_failed">下载失败</string>
+    <string name="modules_output_title">模块输出</string>
+    <string name="modules_badge_shizuku">Shizuku 模块</string>
+    <string name="modules_badge_ksu">KSU 兼容</string>
+    <string name="modules_ksu_overlay_note">注：检测到系统挂载目录，Shizuku 下仅脚本与 WebUI 生效</string>
+    <string name="modules_run">运行</string>
+    <string name="modules_uninstall">卸载</string>
+    <string name="modules_error_cannot_read_file">无法读取选中的文件</string>
+    <string name="action_close">关闭</string>
+    <string name="module_webui_title">模块 WebUI</string>
+
+    <!-- Module manager errors -->
+    <string name="module_error_invalid_no_prop">无效模块：压缩包内未找到 module.prop</string>
+    <string name="module_error_invalid_no_id">无效模块：module.prop 缺少 id</string>
+    <string name="module_error_ksu_system">这是 KernelSU/Magisk 系统挂载模块，Shizuku 无法挂载系统分区</string>
+    <string name="module_error_read_after_install">安装后未能读取模块信息</string>
+    <string name="module_error_service_not_running">Shizuku 服务未运行，请先启动服务</string>
+    <string name="module_error_no_action">该模块没有 action.sh</string>
+
+    <!-- Sample module -->
+    <string name="demo_module_name">Shizuku 工具箱</string>
+    <string name="demo_module_description">演示模块：支持 action.sh 脚本运行与 KSU 标准 WebUI（直接调用 UID 2000 Shell）</string>
+    <string name="demo_module_action_header">=== Shizuku 模块执行环境 ===</string>
+    <string name="demo_module_action_user">当前用户: %1$s</string>
+    <string name="demo_module_action_model">设备型号: %1$s</string>
+    <string name="demo_module_action_android">Android 版本: %1$s</string>
+    <string name="demo_module_action_packages">已安装应用数: %1$s</string>
+    <string name="demo_module_action_done">执行完成!</string>
+    <string name="demo_module_webui_title">UID 2000 工具箱</string>
+    <string name="demo_module_webui_heading">UID 2000 WebUI 示例</string>
+    <string name="demo_module_webui_summary">通过 KSU 兼容的 ksu.exec() 接口直接在网页中调用 Shizuku Shell</string>
+    <string name="demo_module_webui_uid">查看当前 UID</string>
+    <string name="demo_module_webui_packages">前15个第三方应用</string>
+    <string name="demo_module_webui_battery">查看电池状态</string>
+    <string name="demo_module_webui_placeholder">点击上方按钮以 UID 2000 执行命令...</string>
+    <string name="demo_module_webui_running">执行中: %1$s ...</string>
+
+    <!-- New settings UI -->
+    <string name="settings_theme">主题设置</string>
+    <string name="settings_theme_summary">浅色/深色模式、Monet 取色、模糊、缩放与底栏</string>
+    <string name="settings_advanced">高级选项</string>
+    <string name="settings_feature_unsupported">当前运行模式不支持此特性</string>
+    <string name="settings_adb_root">ADB Root</string>
+    <string name="settings_adb_root_summary">以 Root 权限运行 adbd 守护进程</string>
+    <string name="settings_adb_root_enabled">已开启 ADB Root</string>
+    <string name="settings_adb_root_disabled">已关闭 ADB Root</string>
+    <string name="settings_adb_root_failed">切换失败：未授予 su 权限</string>
+    <string name="settings_webview_debug">WebView 调试</string>
+    <string name="settings_webview_debug_summary">可用于调试模块 WebUI，请仅在需要时启用</string>
+    <string name="settings_send_logs">发送日志</string>
+    <string name="settings_send_logs_summary">导出并分享 Shizuku 运行日志</string>
+    <string name="settings_logs_unreadable">无法读取日志</string>
+    <string name="settings_about_summary">查看版本信息与开源地址</string>
+    <string name="settings_language_summary">选择应用显示语言</string>
+
+    <!-- Theme settings -->
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="theme_enable_monet">启用 Monet 颜色</string>
+    <string name="theme_section_interface">界面</string>
+    <string name="theme_blur">模糊</string>
+    <string name="theme_blur_summary">启用顶栏和底栏的模糊效果</string>
+    <string name="theme_ui_scale">界面缩放</string>
+    <string name="theme_ui_scale_summary">调整全局显示比例</string>
+    <string name="theme_section_navigation">导航</string>
+    <string name="theme_floating_bar">悬浮底栏</string>
+    <string name="theme_floating_bar_summary">启用液态玻璃胶囊悬浮导航栏</string>
+    <string name="theme_nav_badge">导航栏角标</string>
+    <string name="theme_nav_badge_summary">在导航栏显示已授权应用数量</string>
+
+    <!-- Start Shizuku -->
+    <string name="start_wireless_summary">无需连接电脑，直接通过无线调试启动服务（推荐）</string>
+    <string name="start_pair_title">无线调试配对</string>
+    <string name="start_pair_summary">首次使用需先与设备的无线调试配对</string>
+    <string name="start_adb_title">通过连接电脑启动 (ADB)</string>
+    <string name="start_adb_summary">复制 adb shell 启动命令并在电脑端执行</string>
+    <string name="start_root_title">已 Root 设备直接启动</string>
+    <string name="start_root_summary">使用 Root 权限直接启动或重启 Shizuku</string>
+    <string name="start_guide_summary">查看 Android 无线调试详细分步教程</string>
+    <string name="action_next">下一步</string>
+
+    <!-- About -->
+    <string name="about_view_source_github">在 GitHub 查看源码</string>
 </resources>

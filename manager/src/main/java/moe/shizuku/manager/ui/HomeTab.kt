@@ -112,8 +112,8 @@ fun HomeTab(
 
     var showStopDialog by remember { mutableStateOf(false) }
     val blurBackdrop = rememberBlurBackdrop(UiSettings.enableBlur)
-    var selinuxStatus by remember { mutableStateOf("未知") }
-    var seccompStatus by remember { mutableStateOf("未知") }
+    var selinuxStatus by remember { mutableStateOf(SelinuxState.UNKNOWN) }
+    var seccompStatus by remember { mutableStateOf(SeccompState.UNKNOWN) }
 
     LaunchedEffect(isRunning) {
         if (!isRunning) {
@@ -130,30 +130,30 @@ fun HomeTab(
                 val statusText = java.io.File("/proc/self/status").readText()
                 val match = Regex("""Seccomp:\s*(\d+)""").find(statusText)
                 when (match?.groupValues?.getOrNull(1)) {
-                    "0" -> "已禁用"
-                    "1" -> "锁定中"
-                    "2" -> "管控中"
-                    else -> "未知"
+                    "0" -> SeccompState.DISABLED
+                    "1" -> SeccompState.LOCKED
+                    "2" -> SeccompState.FILTERED
+                    else -> SeccompState.UNKNOWN
                 }
-            }.getOrDefault("未知")
+            }.getOrDefault(SeccompState.UNKNOWN)
 
             val direct = runCatching {
                 java.io.File("/sys/fs/selinux/enforce").readText().trim()
             }.getOrNull()
             val selinux = when (direct) {
-                "1" -> "执行中"
-                "0" -> "准许"
+                "1" -> SelinuxState.ENFORCING
+                "0" -> SelinuxState.PERMISSIVE
                 else -> {
                     if (isRunning) {
                         val res = ModuleManager.runUid2000Command("getenforce")
                         when {
-                            res.stdout.contains("Enforcing", ignoreCase = true) -> "执行中"
-                            res.stdout.contains("Permissive", ignoreCase = true) -> "准许"
-                            res.stdout.contains("Disabled", ignoreCase = true) -> "已禁用"
-                            else -> "未知"
+                            res.stdout.contains("Enforcing", ignoreCase = true) -> SelinuxState.ENFORCING
+                            res.stdout.contains("Permissive", ignoreCase = true) -> SelinuxState.PERMISSIVE
+                            res.stdout.contains("Disabled", ignoreCase = true) -> SelinuxState.DISABLED
+                            else -> SelinuxState.UNKNOWN
                         }
                     } else {
-                        "未知"
+                        SelinuxState.UNKNOWN
                     }
                 }
             }
@@ -275,42 +275,48 @@ fun HomeTab(
                     ) {
                         InfoRowItem(
                             icon = Icons.Filled.Memory,
-                            title = "API / 内核服务",
+                            title = stringResource(R.string.home_info_api_kernel),
                             value = if (isRunning) {
-                                "API ${status.apiVersion}.${status.patchVersion} (最新 ${Shizuku.getLatestServiceVersion()}.${ShizukuApiConstants.SERVER_PATCH_VERSION})"
+                                stringResource(
+                                    R.string.home_info_api_running,
+                                    status.apiVersion,
+                                    status.patchVersion,
+                                    Shizuku.getLatestServiceVersion(),
+                                    ShizukuApiConstants.SERVER_PATCH_VERSION
+                                )
                             } else {
-                                "服务未启动 · 管理器 v$versionName"
+                                stringResource(R.string.home_info_api_stopped, versionName)
                             },
                             bottomPadding = 24.dp
                         )
                         InfoRowItem(
                             icon = Icons.Filled.Smartphone,
-                            title = "设备型号",
+                            title = stringResource(R.string.home_info_device_model),
                             value = "${Build.MANUFACTURER} ${Build.MODEL}",
                             bottomPadding = 24.dp
                         )
                         InfoRowItem(
                             icon = Icons.Filled.Android,
-                            title = "Android 版本",
+                            title = stringResource(R.string.home_info_android_version),
                             value = "Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})",
                             bottomPadding = 24.dp
                         )
                         InfoRowItem(
                             icon = Icons.Filled.Fingerprint,
-                            title = "系统指纹",
+                            title = stringResource(R.string.home_info_fingerprint),
                             value = Build.FINGERPRINT,
                             bottomPadding = 24.dp
                         )
                         InfoRowItem(
                             icon = Icons.Filled.Security,
-                            title = "SELinux 状态",
-                            value = selinuxStatus,
+                            title = stringResource(R.string.home_info_selinux),
+                            value = stringResource(selinuxStatus.labelRes),
                             bottomPadding = 24.dp
                         )
                         InfoRowItem(
                             icon = Icons.Filled.FilterList,
-                            title = "Seccomp 状态",
-                            value = seccompStatus,
+                            title = stringResource(R.string.home_info_seccomp),
+                            value = stringResource(seccompStatus.labelRes),
                             bottomPadding = 0.dp
                         )
                     }
@@ -393,10 +399,10 @@ private fun KsuStyleHeroCard(
         when (status.uid) {
             0 -> "ROOT"
             1000 -> "SYSTEM"
-            else -> if (status.permission) "ADB" else "ADB · 权限受限"
+            else -> if (status.permission) "ADB" else stringResource(R.string.home_mode_adb_limited)
         }
     } else {
-        "点击此处选择启动方式"
+        stringResource(R.string.home_tap_to_choose_start)
     }
 
     val containerColor = when {
@@ -454,9 +460,9 @@ private fun KsuStyleHeroCard(
                     Column {
                         Text(
                             text = when {
-                                ok && !limited -> "工作中"
-                                limited -> "工作中 (权限受限)"
-                                else -> "未运行"
+                                ok && !limited -> stringResource(R.string.home_status_working)
+                                limited -> stringResource(R.string.home_status_working_limited)
+                                else -> stringResource(R.string.home_status_not_running)
                             },
                             fontSize = 22.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -465,9 +471,13 @@ private fun KsuStyleHeroCard(
                         Spacer(Modifier.height(2.dp))
                         Text(
                             text = if (ok) {
-                                "版本: API ${status.apiVersion}.${status.patchVersion}"
+                                stringResource(
+                                    R.string.home_status_version,
+                                    status.apiVersion,
+                                    status.patchVersion
+                                )
                             } else {
-                                "点击卡片启动 Shizuku"
+                                stringResource(R.string.home_tap_card_to_start)
                             },
                             fontSize = 15.sp,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -484,6 +494,20 @@ private fun KsuStyleHeroCard(
             }
         }
     }
+}
+
+private enum class SelinuxState(val labelRes: Int) {
+    UNKNOWN(R.string.home_status_unknown),
+    ENFORCING(R.string.home_selinux_enforcing),
+    PERMISSIVE(R.string.home_selinux_permissive),
+    DISABLED(R.string.home_status_disabled)
+}
+
+private enum class SeccompState(val labelRes: Int) {
+    UNKNOWN(R.string.home_status_unknown),
+    DISABLED(R.string.home_status_disabled),
+    LOCKED(R.string.home_seccomp_locked),
+    FILTERED(R.string.home_seccomp_filtered)
 }
 
 @Composable

@@ -45,6 +45,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -52,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import moe.shizuku.manager.R
 import moe.shizuku.manager.module.ModuleManager
 import moe.shizuku.manager.module.ModuleType
 import moe.shizuku.manager.module.ModuleWebUiActivity
@@ -83,6 +86,7 @@ fun ModuleTab(
     onModuleCountChanged: (Int) -> Unit
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val scrollBehavior = MiuixScrollBehavior()
     val blurBackdrop = rememberBlurBackdrop(UiSettings.enableBlur)
@@ -118,14 +122,14 @@ fun ModuleTab(
             val res = withContext(Dispatchers.IO) {
                 context.contentResolver.openInputStream(uri)?.use { stream ->
                     ModuleManager.installFromZip(context, stream)
-                } ?: Result.failure(IllegalStateException("无法读取选中的文件"))
+                } ?: Result.failure(IllegalStateException(resources.getString(R.string.modules_error_cannot_read_file)))
             }
             isInstalling = false
             res.onSuccess { mod ->
                 reloadModules()
-                Toast.makeText(context, "已安装模块: ${mod.name}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, resources.getString(R.string.modules_toast_installed, mod.name), Toast.LENGTH_SHORT).show()
             }.onFailure { err ->
-                Toast.makeText(context, err.message ?: "安装失败", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, err.message ?: resources.getString(R.string.modules_toast_install_failed), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -143,14 +147,14 @@ fun ModuleTab(
         topBar = {
             BlurredBar(blurBackdrop) {
                 TopAppBar(
-                    title = "模块",
+                    title = stringResource(R.string.nav_modules),
                     color = if (blurBackdrop != null) Color.Transparent else MiuixTheme.colorScheme.surface,
                     scrollBehavior = scrollBehavior,
                     actions = {
                         IconButton(onClick = { showInstallSheet = true }) {
                             Icon(
                                 imageVector = Icons.Rounded.Add,
-                                contentDescription = "安装模块",
+                                contentDescription = stringResource(R.string.modules_install),
                                 tint = MiuixTheme.colorScheme.onSurface
                             )
                         }
@@ -178,7 +182,7 @@ fun ModuleTab(
             item {
                 TextField(
                     state = searchState,
-                    label = "搜索模块名称或描述",
+                    label = stringResource(R.string.modules_search),
                     useLabelAsPlaceholder = true,
                     leadingIcon = {
                         Icon(
@@ -213,14 +217,14 @@ fun ModuleTab(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = if (modules.isEmpty()) "尚未安装任何 Shizuku 模块" else "没有匹配的模块",
+                                text = if (modules.isEmpty()) stringResource(R.string.modules_empty) else stringResource(R.string.modules_no_match),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MiuixTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "支持导入兼容 Shizuku 的 zip 模块",
+                                text = stringResource(R.string.modules_empty_summary),
                                 fontSize = 13.sp,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                             )
@@ -230,12 +234,12 @@ fun ModuleTab(
                                     onClick = {
                                         ModuleManager.installDemoModule(context)
                                         reloadModules()
-                                        Toast.makeText(context, "已安装示例模块", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, resources.getString(R.string.modules_toast_demo_installed), Toast.LENGTH_SHORT).show()
                                     },
                                     colors = ButtonDefaults.buttonColorsPrimary()
                                 ) {
                                     Text(
-                                        text = "安装内置示例模块",
+                                        text = stringResource(R.string.modules_install_demo),
                                         color = MiuixTheme.colorScheme.onPrimary
                                     )
                                 }
@@ -253,7 +257,7 @@ fun ModuleTab(
                         },
                         onRunAction = {
                             actionOutputTitle = mod.name
-                            actionOutputText = "正在以 UID 2000 执行 ${mod.id}/action.sh ..."
+                            actionOutputText = resources.getString(R.string.modules_running_action, mod.id)
                             scope.launch {
                                 val res = ModuleManager.runModuleAction(mod)
                                 val combined = buildString {
@@ -282,7 +286,7 @@ fun ModuleTab(
                         onUninstall = {
                             ModuleManager.removeModule(mod)
                             reloadModules()
-                            Toast.makeText(context, "已卸载: ${mod.name}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, resources.getString(R.string.modules_toast_uninstalled, mod.name), Toast.LENGTH_SHORT).show()
                         }
                     )
                 }
@@ -292,8 +296,8 @@ fun ModuleTab(
 
     WindowDialog(
         show = showInstallSheet,
-        title = "安装模块",
-        summary = "选择要加载到 Shizuku Ultra 的模块包",
+        title = stringResource(R.string.modules_install),
+        summary = stringResource(R.string.modules_install_summary),
         onDismissRequest = { showInstallSheet = false }
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -306,7 +310,7 @@ fun ModuleTab(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "从本地 .zip 文件安装",
+                    text = stringResource(R.string.modules_install_from_zip),
                     color = MiuixTheme.colorScheme.onPrimary
                 )
             }
@@ -317,21 +321,21 @@ fun ModuleTab(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(text = "从 URL 下载安装（热更包）")
+                Text(text = stringResource(R.string.modules_install_from_url))
             }
             Button(
                 onClick = {
                     showInstallSheet = false
                     ModuleManager.installDemoModule(context)
                     reloadModules()
-                    Toast.makeText(context, "已安装示例模块", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, resources.getString(R.string.modules_toast_demo_installed), Toast.LENGTH_SHORT).show()
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(text = "安装示例模块 (Shizuku 工具箱)")
+                Text(text = stringResource(R.string.modules_install_demo_toolbox))
             }
             TextButton(
-                text = "取消",
+                text = stringResource(android.R.string.cancel),
                 onClick = { showInstallSheet = false },
                 modifier = Modifier.fillMaxWidth()
             )
@@ -340,8 +344,8 @@ fun ModuleTab(
 
     WindowDialog(
         show = showUrlDialog,
-        title = "从 URL 下载模块",
-        summary = "输入标准模块 .zip 下载地址",
+        title = stringResource(R.string.modules_download_title),
+        summary = stringResource(R.string.modules_download_summary),
         onDismissRequest = { if (!isInstalling) showUrlDialog = false }
     ) {
         Column {
@@ -357,12 +361,12 @@ fun ModuleTab(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 TextButton(
-                    text = "取消",
+                    text = stringResource(android.R.string.cancel),
                     onClick = { if (!isInstalling) showUrlDialog = false },
                     modifier = Modifier.weight(1f)
                 )
                 TextButton(
-                    text = if (isInstalling) "下载中..." else "下载并安装",
+                    text = if (isInstalling) stringResource(R.string.modules_downloading) else stringResource(R.string.modules_download_and_install),
                     onClick = {
                         val url = urlInputState.text.toString().trim()
                         if (url.isEmpty() || isInstalling) return@TextButton
@@ -374,9 +378,9 @@ fun ModuleTab(
                                 showUrlDialog = false
                                 urlInputState.clearText()
                                 reloadModules()
-                                Toast.makeText(context, "已安装: ${mod.name}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, resources.getString(R.string.modules_toast_installed, mod.name), Toast.LENGTH_SHORT).show()
                             }.onFailure { err ->
-                                Toast.makeText(context, err.message ?: "下载失败", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, err.message ?: resources.getString(R.string.modules_toast_download_failed), Toast.LENGTH_LONG).show()
                             }
                         }
                     },
@@ -389,7 +393,7 @@ fun ModuleTab(
 
     WindowDialog(
         show = actionOutputTitle != null,
-        title = actionOutputTitle ?: "模块输出",
+        title = actionOutputTitle ?: stringResource(R.string.modules_output_title),
         onDismissRequest = { actionOutputTitle = null }
     ) {
         Column {
@@ -413,7 +417,7 @@ fun ModuleTab(
             }
             Spacer(modifier = Modifier.height(12.dp))
             TextButton(
-                text = "关闭",
+                text = stringResource(R.string.action_close),
                 onClick = { actionOutputTitle = null },
                 colors = ButtonDefaults.textButtonColorsPrimary(),
                 modifier = Modifier.fillMaxWidth()
@@ -465,7 +469,7 @@ private fun ModuleCard(
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = if (isShizuku) "Shizuku 模块" else "KSU 兼容",
+                                text = if (isShizuku) stringResource(R.string.modules_badge_shizuku) else stringResource(R.string.modules_badge_ksu),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = badgeFg
@@ -488,7 +492,7 @@ private fun ModuleCard(
             if (module.hasKsuOverlay) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "注：检测到系统挂载目录，Shizuku 下仅脚本与 WebUI 生效",
+                    text = stringResource(R.string.modules_ksu_overlay_note),
                     fontSize = 12.sp,
                     color = Color(0xFFFF9800)
                 )
@@ -540,7 +544,7 @@ private fun ModuleCard(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "运行",
+                            text = stringResource(R.string.modules_run),
                             color = MiuixTheme.colorScheme.onPrimary
                         )
                     }
@@ -549,7 +553,7 @@ private fun ModuleCard(
                 IconButton(onClick = onUninstall) {
                     Icon(
                         imageVector = Icons.Rounded.DeleteOutline,
-                        contentDescription = "卸载",
+                        contentDescription = stringResource(R.string.modules_uninstall),
                         tint = MiuixTheme.colorScheme.onSurfaceVariantSummary
                     )
                 }

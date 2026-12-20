@@ -36,12 +36,14 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -53,6 +55,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.adb.AdbPairingTutorialActivity
 import moe.shizuku.manager.app.AppActivity
@@ -81,6 +84,7 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.theme.LocalContentColor
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 abstract class HomeActivity : AppActivity() {
@@ -210,9 +214,9 @@ private fun MainRootScreen(
     onStopService: () -> Unit,
     onRecreate: () -> Unit
 ) {
-    val pagerState = rememberPagerState(pageCount = { 4 })
+    var selectedPage by rememberSaveable { mutableIntStateOf(0) }
+    val pagerState = rememberPagerState(initialPage = selectedPage, pageCount = { 4 })
     val scope = rememberCoroutineScope()
-    var selectedPage by remember { mutableIntStateOf(0) }
     var isNavigating by remember { mutableStateOf(false) }
     var navJob by remember { mutableStateOf<Job?>(null) }
 
@@ -245,6 +249,12 @@ private fun MainRootScreen(
         }
     }
 
+    // Language changes recreate the activity. Keep the tab indicator on the
+    // restored pager page even if composition state is rebuilt.
+    LaunchedEffect(pagerState) {
+        selectedPage = pagerState.currentPage
+    }
+
     val context = androidx.compose.ui.platform.LocalContext.current
     val grantedRes by appsModel.grantedCount.observeAsState()
     val grantedCount = grantedRes?.data ?: 0
@@ -261,18 +271,18 @@ private fun MainRootScreen(
     }
 
     val navTabs = listOf(
-        Triple("主页", Icons.Rounded.Cottage, 0),
+        Triple(stringResource(R.string.nav_home), Icons.Rounded.Cottage, 0),
         Triple(
-            "超级用户",
+            stringResource(R.string.nav_superuser),
             Icons.Rounded.Security,
             if (isRunning && UiSettings.enableNavBadge) grantedCount else 0
         ),
         Triple(
-            "模块",
+            stringResource(R.string.nav_modules),
             Icons.Rounded.Extension,
             if (UiSettings.enableNavBadge) enabledModuleCount else 0
         ),
-        Triple("设置", Icons.Rounded.Settings, 0)
+        Triple(stringResource(R.string.settings_title), Icons.Rounded.Settings, 0)
     )
 
     Scaffold(
@@ -288,7 +298,7 @@ private fun MainRootScreen(
                             icon = icon,
                             label = label,
                             badge = if (badgeCount > 0) {
-                                { Badge { Text(badgeCount.toString()) } }
+                                { Badge { Text(badgeCount.toString(), color = Color.White) } }
                             } else null
                         )
                     }
@@ -315,12 +325,7 @@ private fun MainRootScreen(
                         isBlurEnabled = UiSettings.enableBlur
                     ) {
                         navTabs.forEachIndexed { index, (label, icon, badgeCount) ->
-                            val selected = selectedPage == index
-                            val tintColor = if (selected) {
-                                MiuixTheme.colorScheme.primary
-                            } else {
-                                MiuixTheme.colorScheme.onSurface
-                            }
+                            val tintColor = LocalContentColor.current
                             FloatingBottomBarItem(
                                 onClick = { navigateToPage(index) },
                                 modifier = Modifier.defaultMinSize(minWidth = 76.dp)

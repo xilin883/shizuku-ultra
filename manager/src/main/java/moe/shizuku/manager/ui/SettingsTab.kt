@@ -19,12 +19,13 @@ import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.PowerSettingsNew
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -33,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -46,8 +48,8 @@ import moe.shizuku.manager.receiver.BootCompleteReceiver
 import moe.shizuku.manager.ui.ksu.util.BlurredBar
 import moe.shizuku.manager.ui.ksu.util.rememberBlurBackdrop
 import moe.shizuku.manager.utils.CustomTabsHelper
-import moe.shizuku.manager.utils.EnvironmentUtils
-import rikka.shizuku.Shizuku
+import moe.shizuku.manager.utils.LocaleController
+import rikka.shizuku.manager.ShizukuLocales
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
@@ -57,9 +59,11 @@ import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
+import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
+import java.util.Locale
 
 @Composable
 fun SettingsTab(
@@ -68,6 +72,7 @@ fun SettingsTab(
     onRecreate: () -> Unit
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val scrollBehavior = MiuixScrollBehavior()
     val bootComponent = remember {
@@ -81,6 +86,21 @@ fun SettingsTab(
     val status = serviceRes?.data
     val isRootMode = status?.isRunning == true && status.uid == 0
     val blurBackdrop = rememberBlurBackdrop(UiSettings.enableBlur)
+
+    val localeTags = remember { ShizukuLocales.LOCALES.map { it.toString() } }
+    val followSystemLabel = stringResource(R.string.follow_system)
+    val languageLabels = remember(localeTags, followSystemLabel) {
+        localeTags.mapIndexed { index, tag ->
+            if (index == 0 || tag == LocaleController.SYSTEM) {
+                followSystemLabel
+            } else {
+                displayLanguageName(tag)
+            }
+        }
+    }
+    var languageIndex by remember {
+        mutableIntStateOf(localeTags.indexOf(LocaleController.currentTag()).coerceAtLeast(0))
+    }
 
     Scaffold(
         topBar = {
@@ -115,9 +135,31 @@ fun SettingsTab(
 
             item {
                 Card(modifier = Modifier.fillMaxWidth()) {
+                    WindowDropdownPreference(
+                        items = languageLabels,
+                        selectedIndex = languageIndex,
+                        title = stringResource(R.string.settings_language),
+                        summary = stringResource(R.string.settings_language_summary),
+                        startAction = {
+                            Icon(
+                                imageVector = Icons.Rounded.Language,
+                                contentDescription = null,
+                                tint = MiuixTheme.colorScheme.onSurface,
+                                modifier = Modifier
+                                    .padding(end = 12.dp)
+                                    .size(22.dp)
+                            )
+                        },
+                        onSelectedIndexChange = { index ->
+                            if (index == languageIndex) return@WindowDropdownPreference
+                            languageIndex = index
+                            LocaleController.applyLocale(localeTags[index])
+                            onRecreate()
+                        }
+                    )
                     ArrowPreference(
-                        title = "主题设置",
-                        summary = "浅色/深色模式、Monet 取色、模糊、缩放与底栏",
+                        title = stringResource(R.string.settings_theme),
+                        summary = stringResource(R.string.settings_theme_summary),
                         startAction = {
                             Icon(
                                 imageVector = Icons.Rounded.ColorLens,
@@ -136,7 +178,7 @@ fun SettingsTab(
             }
 
             item {
-                SmallTitle(text = "高级选项")
+                SmallTitle(text = stringResource(R.string.settings_advanced))
             }
 
             item {
@@ -165,7 +207,7 @@ fun SettingsTab(
                         summary = if (isRootMode) {
                             stringResource(R.string.settings_start_on_boot_summary)
                         } else {
-                            "当前运行模式不支持此特性"
+                            stringResource(R.string.settings_feature_unsupported)
                         },
                         startAction = {
                             Icon(
@@ -195,20 +237,27 @@ fun SettingsTab(
                                     UiSettings.updateAdbRootEnabled(checked)
                                     Toast.makeText(
                                         context,
-                                        if (checked) "已开启 ADB Root" else "已关闭 ADB Root",
+                                        resources.getString(
+                                            if (checked) R.string.settings_adb_root_enabled
+                                            else R.string.settings_adb_root_disabled
+                                        ),
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 } else {
-                                    Toast.makeText(context, "切换失败：未授予 su 权限", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(
+                                        context,
+                                        resources.getString(R.string.settings_adb_root_failed),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
                                 }
                             }
                         },
                         enabled = isRootMode,
-                        title = "ADB Root",
+                        title = stringResource(R.string.settings_adb_root),
                         summary = if (isRootMode) {
-                            "以 Root 权限运行 adbd 守护进程"
+                            stringResource(R.string.settings_adb_root_summary)
                         } else {
-                            "当前运行模式不支持此特性"
+                            stringResource(R.string.settings_feature_unsupported)
                         },
                         startAction = {
                             Icon(
@@ -224,8 +273,8 @@ fun SettingsTab(
                     SwitchPreference(
                         checked = UiSettings.webViewDebug,
                         onCheckedChange = { UiSettings.updateWebViewDebug(it) },
-                        title = "WebView 调试",
-                        summary = "可用于调试模块 WebUI，请仅在需要时启用",
+                        title = stringResource(R.string.settings_webview_debug),
+                        summary = stringResource(R.string.settings_webview_debug_summary),
                         startAction = {
                             Icon(
                                 imageVector = Icons.Rounded.Code,
@@ -243,8 +292,8 @@ fun SettingsTab(
             item {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     ArrowPreference(
-                        title = "发送日志",
-                        summary = "导出并分享 Shizuku 运行日志",
+                        title = stringResource(R.string.settings_send_logs),
+                        summary = stringResource(R.string.settings_send_logs_summary),
                         startAction = {
                             Icon(
                                 imageVector = Icons.Rounded.BugReport,
@@ -261,21 +310,26 @@ fun SettingsTab(
                                     runCatching {
                                         val p = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-t", "200"))
                                         p.inputStream.bufferedReader().readText()
-                                    }.getOrDefault("无法读取日志")
+                                    }.getOrDefault(resources.getString(R.string.settings_logs_unreadable))
                                 }
                                 val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
                                     putExtra(Intent.EXTRA_TEXT, logText)
                                 }
-                                context.startActivity(Intent.createChooser(sendIntent, "发送日志"))
+                                context.startActivity(
+                                    Intent.createChooser(
+                                        sendIntent,
+                                        resources.getString(R.string.settings_send_logs)
+                                    )
+                                )
                             }
                         }
                     )
                     ArrowPreference(
                         title = stringResource(R.string.settings_translation),
-                        summary = context.getString(
+                        summary = stringResource(
                             R.string.settings_translation_summary,
-                            context.getString(R.string.app_name)
+                            stringResource(R.string.app_name)
                         ),
                         startAction = {
                             Icon(
@@ -290,13 +344,13 @@ fun SettingsTab(
                         onClick = {
                             CustomTabsHelper.launchUrlOrCopy(
                                 context,
-                                context.getString(R.string.translation_url)
+                                resources.getString(R.string.translation_url)
                             )
                         }
                     )
                     ArrowPreference(
                         title = stringResource(R.string.action_about),
-                        summary = "查看版本信息与开源地址",
+                        summary = stringResource(R.string.settings_about_summary),
                         startAction = {
                             Icon(
                                 imageVector = Icons.Rounded.Info,
@@ -314,5 +368,17 @@ fun SettingsTab(
                 }
             }
         }
+    }
+}
+
+private fun displayLanguageName(tag: String): String {
+    val locale = Locale.forLanguageTag(tag.replace('_', '-'))
+    val name = if (locale.script.isNotEmpty()) {
+        locale.getDisplayScript(locale)
+    } else {
+        locale.getDisplayName(locale)
+    }
+    return name.replaceFirstChar { ch ->
+        if (ch.isLowerCase()) ch.titlecase(locale) else ch.toString()
     }
 }

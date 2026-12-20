@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -136,6 +137,7 @@ private fun StartShizukuScreen(
     onStartRoot: () -> Unit
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val scrollBehavior = MiuixScrollBehavior()
     val blurBackdrop = rememberBlurBackdrop(UiSettings.enableBlur)
@@ -143,7 +145,7 @@ private fun StartShizukuScreen(
     val isRooted = remember { EnvironmentUtils.isRooted() }
     val isRunning = remember { Shizuku.pingBinder() }
 
-    // 0: 无线调试启动, 1: 无线调试配对, 2: 连接电脑 ADB, 3: Root 启动
+    // 0: wireless debugging, 1: wireless pairing, 2: computer ADB, 3: root
     var selectedMethod by remember { mutableIntStateOf(if (isRooted) 3 else 0) }
     var showAdbCommandDialog by remember { mutableStateOf(false) }
 
@@ -151,7 +153,7 @@ private fun StartShizukuScreen(
         topBar = {
             BlurredBar(blurBackdrop) {
                 TopAppBar(
-                    title = "启动",
+                    title = stringResource(R.string.home_root_button_start),
                     color = if (blurBackdrop != null) Color.Transparent else MiuixTheme.colorScheme.surface,
                     scrollBehavior = scrollBehavior,
                     navigationIcon = {
@@ -187,8 +189,8 @@ private fun StartShizukuScreen(
                 Card(modifier = Modifier.fillMaxWidth()) {
                     if (isAndroid11Plus || EnvironmentUtils.getAdbTcpPort() > 0) {
                         RadioButtonPreference(
-                            title = "通过无线调试启动",
-                            summary = "无需连接电脑，直接通过无线调试启动服务（推荐）",
+                            title = stringResource(R.string.home_wireless_adb_title),
+                            summary = stringResource(R.string.start_wireless_summary),
                             selected = selectedMethod == 0,
                             radioButtonLocation = RadioButtonLocation.Start,
                             onClick = { selectedMethod = 0 }
@@ -196,23 +198,23 @@ private fun StartShizukuScreen(
                     }
                     if (isAndroid11Plus) {
                         RadioButtonPreference(
-                            title = "无线调试配对",
-                            summary = "首次使用需先与设备的无线调试配对",
+                            title = stringResource(R.string.start_pair_title),
+                            summary = stringResource(R.string.start_pair_summary),
                             selected = selectedMethod == 1,
                             radioButtonLocation = RadioButtonLocation.Start,
                             onClick = { selectedMethod = 1 }
                         )
                     }
                     RadioButtonPreference(
-                        title = "通过连接电脑启动 (ADB)",
-                        summary = "复制 adb shell 启动命令并在电脑端执行",
+                        title = stringResource(R.string.start_adb_title),
+                        summary = stringResource(R.string.start_adb_summary),
                         selected = selectedMethod == 2,
                         radioButtonLocation = RadioButtonLocation.Start,
                         onClick = { selectedMethod = 2 }
                     )
                     RadioButtonPreference(
-                        title = "已 Root 设备直接启动",
-                        summary = "使用 Root 权限直接启动或重启 Shizuku",
+                        title = stringResource(R.string.start_root_title),
+                        summary = stringResource(R.string.start_root_summary),
                         selected = selectedMethod == 3,
                         radioButtonLocation = RadioButtonLocation.Start,
                         onClick = { selectedMethod = 3 }
@@ -225,7 +227,7 @@ private fun StartShizukuScreen(
                     Card(modifier = Modifier.fillMaxWidth()) {
                         ArrowPreference(
                             title = stringResource(R.string.home_wireless_adb_view_guide_button),
-                            summary = "查看 Android 无线调试详细分步教程",
+                            summary = stringResource(R.string.start_guide_summary),
                             startAction = {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.MenuBook,
@@ -259,7 +261,7 @@ private fun StartShizukuScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "下一步",
+                        text = stringResource(R.string.action_next),
                         color = MiuixTheme.colorScheme.onPrimary
                     )
                 }
@@ -324,7 +326,7 @@ private fun StartShizukuScreen(
                         context.startActivity(
                             Intent.createChooser(
                                 sendIntent,
-                                context.getString(R.string.home_adb_dialog_view_command_button_send)
+                                resources.getString(R.string.home_adb_dialog_view_command_button_send)
                             )
                         )
                     },
@@ -336,7 +338,7 @@ private fun StartShizukuScreen(
                         if (ClipboardUtils.put(context, Starter.adbCommand)) {
                             Toast.makeText(
                                 context,
-                                context.getString(R.string.toast_copied_to_clipboard, Starter.adbCommand),
+                                resources.getString(R.string.toast_copied_to_clipboard, Starter.adbCommand),
                                 Toast.LENGTH_SHORT
                             ).show()
                         }

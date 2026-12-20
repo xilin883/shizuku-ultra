@@ -23,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import moe.shizuku.manager.R
 import moe.shizuku.manager.app.AppActivity
 import moe.shizuku.manager.ui.MiuixShizukuTheme
 import org.json.JSONObject
@@ -53,7 +54,7 @@ class ModuleWebUiActivity : AppActivity() {
             finish()
             return
         }
-        val moduleName = intent.getStringExtra(EXTRA_MODULE_NAME) ?: "Module WebUI"
+        val moduleName = intent.getStringExtra(EXTRA_MODULE_NAME) ?: getString(R.string.module_webui_title)
         val webrootDir = File(moduleDir, "webroot")
 
         setContent {

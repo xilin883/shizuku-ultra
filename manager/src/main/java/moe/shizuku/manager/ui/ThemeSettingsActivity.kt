@@ -32,10 +32,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import moe.shizuku.manager.R
 import moe.shizuku.manager.app.AppActivity
 import moe.shizuku.manager.ui.ksu.util.BlurredBar
 import moe.shizuku.manager.ui.ksu.util.rememberBlurBackdrop
@@ -89,7 +91,7 @@ private fun ThemeSettingsScreen(onBack: () -> Unit) {
         topBar = {
             BlurredBar(blurBackdrop) {
                 TopAppBar(
-                    title = "主题设置",
+                    title = stringResource(R.string.settings_theme),
                     color = if (blurBackdrop != null) Color.Transparent else MiuixTheme.colorScheme.surface,
                     scrollBehavior = scrollBehavior,
                     navigationIcon = {
@@ -132,7 +134,7 @@ private fun ThemeSettingsScreen(onBack: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     ThemePreviewTile(
-                        label = "浅色",
+                        label = stringResource(R.string.theme_light),
                         selected = !isDark,
                         isDarkPreview = false,
                         modifier = Modifier.weight(1f),
@@ -141,7 +143,7 @@ private fun ThemeSettingsScreen(onBack: () -> Unit) {
                         }
                     )
                     ThemePreviewTile(
-                        label = "深色",
+                        label = stringResource(R.string.theme_dark),
                         selected = isDark,
                         isDarkPreview = true,
                         modifier = Modifier.weight(1f),
@@ -163,20 +165,20 @@ private fun ThemeSettingsScreen(onBack: () -> Unit) {
                                 else AppCompatDelegate.MODE_NIGHT_NO
                             )
                         },
-                        title = "跟随系统"
+                        title = stringResource(R.string.follow_system)
                     )
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         SwitchPreference(
                             checked = UiSettings.useSystemColor,
                             onCheckedChange = { UiSettings.updateUseSystemColor(it) },
-                            title = "启用 Monet 颜色"
+                            title = stringResource(R.string.theme_enable_monet)
                         )
                     }
                 }
             }
 
             item {
-                SmallTitle(text = "界面")
+                SmallTitle(text = stringResource(R.string.theme_section_interface))
             }
 
             item {
@@ -184,8 +186,8 @@ private fun ThemeSettingsScreen(onBack: () -> Unit) {
                     SwitchPreference(
                         checked = UiSettings.enableBlur,
                         onCheckedChange = { UiSettings.updateEnableBlur(it) },
-                        title = "模糊",
-                        summary = "启用顶栏和底栏的模糊效果"
+                        title = stringResource(R.string.theme_blur),
+                        summary = stringResource(R.string.theme_blur_summary)
                     )
                     Column(
                         modifier = Modifier
@@ -199,13 +201,13 @@ private fun ThemeSettingsScreen(onBack: () -> Unit) {
                         ) {
                             Column {
                                 Text(
-                                    text = "界面缩放",
+                                    text = stringResource(R.string.theme_ui_scale),
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Medium,
                                     color = MiuixTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "调整全局显示比例",
+                                    text = stringResource(R.string.theme_ui_scale_summary),
                                     fontSize = 13.sp,
                                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                 )
@@ -228,7 +230,7 @@ private fun ThemeSettingsScreen(onBack: () -> Unit) {
             }
 
             item {
-                SmallTitle(text = "导航")
+                SmallTitle(text = stringResource(R.string.theme_section_navigation))
             }
 
             item {
@@ -236,14 +238,14 @@ private fun ThemeSettingsScreen(onBack: () -> Unit) {
                     SwitchPreference(
                         checked = UiSettings.enableFloatingBottomBar,
                         onCheckedChange = { UiSettings.updateEnableFloatingBottomBar(it) },
-                        title = "悬浮底栏",
-                        summary = "启用液态玻璃胶囊悬浮导航栏"
+                        title = stringResource(R.string.theme_floating_bar),
+                        summary = stringResource(R.string.theme_floating_bar_summary)
                     )
                     SwitchPreference(
                         checked = UiSettings.enableNavBadge,
                         onCheckedChange = { UiSettings.updateEnableNavBadge(it) },
-                        title = "导航栏角标",
-                        summary = "在导航栏显示已授权应用数量"
+                        title = stringResource(R.string.theme_nav_badge),
+                        summary = stringResource(R.string.theme_nav_badge_summary)
                     )
                 }
             }
