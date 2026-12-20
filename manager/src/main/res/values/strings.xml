@@ -181,6 +181,8 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="home_seccomp_filtered">Filtered</string>
     <string name="home_selinux_enforcing">Enforcing</string>
     <string name="home_selinux_permissive">Permissive</string>
+    <string name="home_info_manager_version">Manager version</string>
+    <string name="home_info_kernel_version">Kernel version</string>
     <string name="home_info_api_kernel">API / kernel service</string>
     <string name="home_info_api_running">API %1$s.%2$s (latest %3$s.%4$s)</string>
     <string name="home_info_api_stopped">Service not running · Manager v%1$s</string>

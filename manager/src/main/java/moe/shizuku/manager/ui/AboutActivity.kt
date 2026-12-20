@@ -216,12 +216,6 @@ private fun AboutScreen(onBack: () -> Unit) {
                             }
                         )
                         ArrowPreference(
-                            title = stringResource(R.string.home_learn_more_title),
-                            onClick = {
-                                CustomTabsHelper.launchUrlOrCopy(context, Helps.HOME.get())
-                            }
-                        )
-                        ArrowPreference(
                             title = stringResource(R.string.settings_translation),
                             onClick = {
                                 CustomTabsHelper.launchUrlOrCopy(

@@ -144,6 +144,8 @@
     <string name="home_seccomp_filtered">管控中</string>
     <string name="home_selinux_enforcing">执行中</string>
     <string name="home_selinux_permissive">准许</string>
+    <string name="home_info_manager_version">管理器版本</string>
+    <string name="home_info_kernel_version">内核版本</string>
     <string name="home_info_api_kernel">API / 内核服务</string>
     <string name="home_info_api_running">API %1$s.%2$s (最新 %3$s.%4$s)</string>
     <string name="home_info_api_stopped">服务未启动 · 管理器 v%1$s</string>

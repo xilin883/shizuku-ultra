@@ -28,12 +28,13 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.LocalOffer
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Smartphone
-import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.HighlightOff
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.runtime.Composable
@@ -273,45 +274,61 @@ fun HomeTab(
                             .fillMaxWidth()
                             .padding(16.dp)
                     ) {
+                        val kernelVersion = remember {
+                            runCatching { android.system.Os.uname().release }.getOrNull()
+                                ?: System.getProperty("os.version")
+                                ?: ""
+                        }
+                        InfoRowItem(
+                            icon = Icons.Filled.LocalOffer,
+                            title = stringResource(R.string.home_info_manager_version),
+                            value = if (isRunning) {
+                                "v$versionName (API ${status.apiVersion}.${status.patchVersion})"
+                            } else {
+                                "v$versionName"
+                            },
+                            bottomPadding = 18.dp
+                        )
                         InfoRowItem(
                             icon = Icons.Filled.Memory,
-                            title = stringResource(R.string.home_info_api_kernel),
-                            value = if (isRunning) {
-                                stringResource(
-                                    R.string.home_info_api_running,
-                                    status.apiVersion,
-                                    status.patchVersion,
-                                    Shizuku.getLatestServiceVersion(),
-                                    ShizukuApiConstants.SERVER_PATCH_VERSION
-                                )
-                            } else {
-                                stringResource(R.string.home_info_api_stopped, versionName)
-                            },
-                            bottomPadding = 24.dp
+                            title = stringResource(R.string.home_info_kernel_version),
+                            value = kernelVersion,
+                            bottomPadding = 18.dp
                         )
                         InfoRowItem(
                             icon = Icons.Filled.Smartphone,
                             title = stringResource(R.string.home_info_device_model),
                             value = "${Build.MANUFACTURER} ${Build.MODEL}",
-                            bottomPadding = 24.dp
+                            bottomPadding = 18.dp
                         )
                         InfoRowItem(
                             icon = Icons.Filled.Android,
                             title = stringResource(R.string.home_info_android_version),
                             value = "Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})",
-                            bottomPadding = 24.dp
+                            bottomPadding = 18.dp
                         )
                         InfoRowItem(
                             icon = Icons.Filled.Fingerprint,
                             title = stringResource(R.string.home_info_fingerprint),
                             value = Build.FINGERPRINT,
-                            bottomPadding = 24.dp
+                            bottomPadding = 0.dp
                         )
+                    }
+                }
+            }
+
+            item {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                    ) {
                         InfoRowItem(
                             icon = Icons.Filled.Security,
                             title = stringResource(R.string.home_info_selinux),
                             value = stringResource(selinuxStatus.labelRes),
-                            bottomPadding = 24.dp
+                            bottomPadding = 18.dp
                         )
                         InfoRowItem(
                             icon = Icons.Filled.FilterList,
@@ -402,7 +419,7 @@ private fun KsuStyleHeroCard(
             else -> if (status.permission) "ADB" else stringResource(R.string.home_mode_adb_limited)
         }
     } else {
-        stringResource(R.string.home_tap_to_choose_start)
+        ""
     }
 
     val containerColor = when {
@@ -421,7 +438,7 @@ private fun KsuStyleHeroCard(
     val heroIcon = when {
         ok && !limited -> Icons.Rounded.CheckCircleOutline
         limited -> Icons.Rounded.ErrorOutline
-        else -> Icons.Rounded.Cancel
+        else -> Icons.Rounded.HighlightOff
     }
 
     Row(
@@ -482,13 +499,17 @@ private fun KsuStyleHeroCard(
                             fontSize = 15.sp,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
-                        Spacer(Modifier.height(14.dp))
-                        Text(
-                            text = modeLabel,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MiuixTheme.colorScheme.onSurface
-                        )
+                        if (modeLabel.isNotEmpty()) {
+                            Spacer(Modifier.height(14.dp))
+                            Text(
+                                text = modeLabel,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MiuixTheme.colorScheme.onSurface
+                            )
+                        } else {
+                            Spacer(Modifier.height(20.dp))
+                        }
                     }
                 }
             }
