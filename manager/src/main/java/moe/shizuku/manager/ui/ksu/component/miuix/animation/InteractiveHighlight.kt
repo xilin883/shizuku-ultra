@@ -1,7 +1,8 @@
 package moe.shizuku.manager.ui.ksu.component.miuix.animation
 
-import android.annotation.SuppressLint
 import android.graphics.RuntimeShader
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.VisibilityThreshold
@@ -13,6 +14,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.util.fastCoerceIn
@@ -21,7 +23,6 @@ import kotlinx.coroutines.launch
 import moe.shizuku.manager.ui.ksu.component.miuix.modifier.inspectDragGestures
 import org.intellij.lang.annotations.Language
 
-@SuppressLint("NewApi")
 class InteractiveHighlight(
     val animationScope: CoroutineScope,
     val position: (size: Size, offset: Offset) -> Offset = { _, offset -> offset }
@@ -40,21 +41,12 @@ class InteractiveHighlight(
     private var startPosition = Offset.Zero
     val offset: Offset get() = positionAnimation.value - startPosition
 
-    @Language("AGSL")
-    private val shader =
-        RuntimeShader(
-            """
-    uniform float2 size;
-    layout(color) uniform half4 color;
-    uniform float radius;
-    uniform float2 position;
-    
-    half4 main(float2 coord) {
-        float dist = distance(coord, position);
-        float intensity = smoothstep(radius, radius * 0.5, dist);
-        return color * intensity;
-    }"""
-        )
+    private val shader: Any? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            InteractiveHighlightShaderApi33.createShader()
+        } else {
+            null
+        }
 
     val modifier: Modifier =
         Modifier.drawWithContent {
@@ -64,21 +56,10 @@ class InteractiveHighlight(
                     Color.White.copy(0.06f * progress),
                     blendMode = BlendMode.Plus
                 )
-                shader.apply {
-                    val position = position(size, positionAnimation.value)
-                    setFloatUniform("size", size.width, size.height)
-                    setColorUniform("color", Color.White.copy(0.12f * progress).toArgb())
-                    setFloatUniform("radius", size.minDimension * 1.2f)
-                    setFloatUniform(
-                        "position",
-                        position.x.fastCoerceIn(0f, size.width),
-                        position.y.fastCoerceIn(0f, size.height)
-                    )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && shader != null) {
+                    val pos = position(size, positionAnimation.value)
+                    InteractiveHighlightShaderApi33.drawHighlight(this, shader, pos, progress)
                 }
-                drawRect(
-                    ShaderBrush(shader),
-                    blendMode = BlendMode.Plus
-                )
             }
 
             drawContent()
@@ -110,4 +91,45 @@ class InteractiveHighlight(
                 animationScope.launch { positionAnimation.snapTo(change.position) }
             }
         }
+}
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+private object InteractiveHighlightShaderApi33 {
+
+    @Language("AGSL")
+    private const val SHADER_SRC = """
+    uniform float2 size;
+    layout(color) uniform half4 color;
+    uniform float radius;
+    uniform float2 position;
+    
+    half4 main(float2 coord) {
+        float dist = distance(coord, position);
+        float intensity = smoothstep(radius, radius * 0.5, dist);
+        return color * intensity;
+    }"""
+
+    fun createShader(): RuntimeShader = RuntimeShader(SHADER_SRC)
+
+    fun drawHighlight(
+        scope: DrawScope,
+        shaderObj: Any,
+        pos: Offset,
+        progress: Float
+    ) {
+        val shader = shaderObj as RuntimeShader
+        val size = scope.size
+        shader.setFloatUniform("size", size.width, size.height)
+        shader.setColorUniform("color", Color.White.copy(0.12f * progress).toArgb())
+        shader.setFloatUniform("radius", size.minDimension * 1.2f)
+        shader.setFloatUniform(
+            "position",
+            pos.x.fastCoerceIn(0f, size.width),
+            pos.y.fastCoerceIn(0f, size.height)
+        )
+        scope.drawRect(
+            ShaderBrush(shader),
+            blendMode = BlendMode.Plus
+        )
+    }
 }

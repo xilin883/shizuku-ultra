@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -382,33 +383,57 @@ private fun MainRootScreen(
                 modifier = Modifier.fillMaxSize()
             ) { page ->
                 when (page) {
-                    0 -> HomeTab(
-                        homeModel = homeModel,
-                        bottomBarPadding = bottomBarPadding,
-                        onStartWirelessAdb = onStartWirelessAdb,
-                        onPairWirelessAdb = onPairWirelessAdb,
-                        onStartRoot = onStartRoot,
-                        onOpenTerminal = onOpenTerminal,
-                        onStopService = onStopService,
-                        onRefreshStatus = {
-                            homeModel.reload()
-                            appsModel.refreshIfNeeded()
-                        }
-                    )
-                    1 -> SuperuserTab(
-                        homeModel = homeModel,
-                        appsModel = appsModel,
-                        bottomBarPadding = bottomBarPadding
-                    )
-                    2 -> ModuleTab(
-                        bottomBarPadding = bottomBarPadding,
-                        onModuleCountChanged = { enabledModuleCount = it }
-                    )
-                    else -> SettingsTab(
-                        homeModel = homeModel,
-                        bottomBarPadding = bottomBarPadding,
-                        onRecreate = onRecreate
-                    )
+                    0 -> Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .focusProperties { canFocus = (selectedPage == 0) }
+                    ) {
+                        HomeTab(
+                            homeModel = homeModel,
+                            bottomBarPadding = bottomBarPadding,
+                            onStartWirelessAdb = onStartWirelessAdb,
+                            onPairWirelessAdb = onPairWirelessAdb,
+                            onStartRoot = onStartRoot,
+                            onOpenTerminal = onOpenTerminal,
+                            onStopService = onStopService,
+                            onRefreshStatus = {
+                                homeModel.reload()
+                                appsModel.refreshIfNeeded()
+                            }
+                        )
+                    }
+                    1 -> Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .focusProperties { canFocus = (selectedPage == 1) }
+                    ) {
+                        SuperuserTab(
+                            homeModel = homeModel,
+                            appsModel = appsModel,
+                            bottomBarPadding = bottomBarPadding
+                        )
+                    }
+                    2 -> Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .focusProperties { canFocus = (selectedPage == 2) }
+                    ) {
+                        ModuleTab(
+                            bottomBarPadding = bottomBarPadding,
+                            onModuleCountChanged = { enabledModuleCount = it }
+                        )
+                    }
+                    else -> Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .focusProperties { canFocus = (selectedPage == 3) }
+                    ) {
+                        SettingsTab(
+                            homeModel = homeModel,
+                            bottomBarPadding = bottomBarPadding,
+                            onRecreate = onRecreate
+                        )
+                    }
                 }
             }
         }

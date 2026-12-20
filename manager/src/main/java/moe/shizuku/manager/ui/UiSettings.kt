@@ -1,5 +1,6 @@
 package moe.shizuku.manager.ui
 
+import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -25,10 +26,15 @@ object UiSettings {
     var useSystemColor by mutableStateOf(ThemeHelper.isUsingSystemColor())
         private set
 
-    var enableBlur by mutableStateOf(prefs.getBoolean(KEY_ENABLE_BLUR, true))
+    private val supportsModernEffects: Boolean
+        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+    var enableBlur by mutableStateOf(prefs.getBoolean(KEY_ENABLE_BLUR, supportsModernEffects))
         private set
 
-    var enableFloatingBottomBar by mutableStateOf(prefs.getBoolean(KEY_ENABLE_FLOATING_BOTTOM_BAR, true))
+    var enableFloatingBottomBar by mutableStateOf(
+        prefs.getBoolean(KEY_ENABLE_FLOATING_BOTTOM_BAR, supportsModernEffects)
+    )
         private set
 
     var enableNavBadge by mutableStateOf(prefs.getBoolean(KEY_ENABLE_NAV_BADGE, true))

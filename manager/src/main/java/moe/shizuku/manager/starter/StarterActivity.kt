@@ -139,11 +139,21 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
         GlobalScope.launch(Dispatchers.IO) {
             if (!Shell.getShell().isRoot) {
                 Shell.getCachedShell()?.close()
-                sb.append('\n').append("Can't open root shell, try again...").append('\n')
-
+                sb.append('\n').append("Can't open root shell via libsu, trying again...").append('\n')
                 postResult()
+
                 if (!Shell.getShell().isRoot) {
+                    Shell.getCachedShell()?.close()
+                    sb.append('\n').append("Trying direct su...").append('\n')
+                    postResult()
+
+                    val directOk = tryDirectSuStart()
+                    if (directOk) {
+                        return@launch
+                    }
+
                     sb.append('\n').append("Still not :(").append('\n')
+                    sb.append("Tip: If you just granted Root in KernelSU/SukiSU while the app was open, please force-stop and reopen Shizuku Ultra.").append('\n')
                     postResult(NotRootedException())
                     return@launch
                 }
@@ -161,6 +171,40 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
                 }
             }
         }
+    }
+
+    private fun tryDirectSuStart(): Boolean {
+        val candidates = listOf("su", "/system/bin/su", "/system/xbin/su", "/sbin/su")
+        for (suBin in candidates) {
+            if (suBin.startsWith("/") && !java.io.File(suBin).exists()) continue
+            val ok = try {
+                val process = ProcessBuilder(suBin, "-c", "${Starter.internalCommand} 2>&1")
+                    .redirectErrorStream(true)
+                    .start()
+                process.inputStream.bufferedReader().useLines { lines ->
+                    lines.forEach { line ->
+                        sb.append(line).append('\n')
+                        postResult()
+                    }
+                }
+                val code = process.waitFor()
+                if (code == 0) {
+                    true
+                } else {
+                    sb.append('\n').append("$suBin exited with code ").append(code).append('\n')
+                    postResult()
+                    false
+                }
+            } catch (_: java.io.IOException) {
+                false
+            } catch (e: Throwable) {
+                sb.append('\n').append(e.message ?: e.toString()).append('\n')
+                postResult()
+                false
+            }
+            if (ok) return true
+        }
+        return false
     }
 
     private fun startAdb(host: String, port: Int) {

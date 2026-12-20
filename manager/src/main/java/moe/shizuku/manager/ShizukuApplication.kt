@@ -19,7 +19,8 @@ class ShizukuApplication : Application() {
         init {
             logd("ShizukuApplication", "init")
 
-            Shell.setDefaultBuilder(Shell.Builder.create().setFlags(Shell.FLAG_REDIRECT_STDERR))
+            // Keep stderr separate so Android 7 linker warnings on su/ksud don't pollute libsu's stdout handshake
+            Shell.setDefaultBuilder(Shell.Builder.create())
             if (Build.VERSION.SDK_INT >= 28) {
                 HiddenApiBypass.setHiddenApiExemptions("")
             }
