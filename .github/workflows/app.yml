@@ -78,6 +78,14 @@ jobs:
           fi
           printf 'Release APKs:\n'
           printf '  %s\n' "${release_apks[@]}"
+          debug_apks=(manager/build/outputs/apk/debug/*.apk)
+          if [ ${#debug_apks[@]} -eq 0 ]; then
+            echo "No debug APKs found under manager/build/outputs/apk/debug/"
+            ls -la manager/build/outputs/apk/debug/ || true
+            exit 1
+          fi
+          printf 'Debug APKs:\n'
+          printf '  %s\n' "${debug_apks[@]}"
           releaseName=`ls manager/build/outputs/apk/release/shizuku*-v*-release.apk | awk -F '(/|-release.apk)' '{print $6}'` && echo "releaseName=$releaseName" >> $GITHUB_OUTPUT
       - name: Upload release
         if: success()
@@ -125,4 +133,6 @@ jobs:
           previous_tag: ${{ steps.changelog.outputs.previous_tag }}
           prerelease: ${{ contains(github.ref_name, '-') }}
           fail_on_unmatched_files: true
-          files: manager/build/outputs/apk/release/*.apk
+          files: |
+            manager/build/outputs/apk/release/*.apk
+            manager/build/outputs/apk/debug/*.apk
