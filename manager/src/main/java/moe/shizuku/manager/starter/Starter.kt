@@ -9,7 +9,7 @@ object Starter {
 
     val userCommand: String = starterFile.absolutePath
 
-    val adbCommand = "adb shell $userCommand"
-
     val internalCommand = "$userCommand --apk=${application.applicationInfo.sourceDir}"
+
+    val adbCommand = "adb shell $internalCommand"
 }
