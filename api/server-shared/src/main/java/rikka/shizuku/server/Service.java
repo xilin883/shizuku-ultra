@@ -303,11 +303,20 @@ public abstract class Service<
         return entry != null && entry.isDenied();
     }
 
+    protected boolean isNewProcessAllowed(int callingUid) {
+        return true;
+    }
+
     @Override
     public final IRemoteProcess newProcess(String[] cmd, String[] env, String dir) {
         enforceCallingPermission("newProcess");
 
-        LOGGER.d("newProcess: uid=%d, cmd=%s, env=%s, dir=%s", Binder.getCallingUid(), Arrays.toString(cmd), Arrays.toString(env), dir);
+        int callingUid = Binder.getCallingUid();
+        if (!isNewProcessAllowed(callingUid)) {
+            throw new SecurityException("newProcess is restricted by Shizuku Ultra security policy");
+        }
+
+        LOGGER.d("newProcess: uid=%d, cmd=%s, env=%s, dir=%s", callingUid, Arrays.toString(cmd), Arrays.toString(env), dir);
 
         java.lang.Process process;
         try {

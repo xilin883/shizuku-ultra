@@ -60,6 +60,8 @@ import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.adb.AdbPairingTutorialActivity
 import moe.shizuku.manager.app.AppActivity
+import moe.shizuku.manager.authorization.AuthorizationManager
+import moe.shizuku.manager.authorization.SignatureVerifier
 import moe.shizuku.manager.management.AppsViewModel
 import moe.shizuku.manager.management.appsViewModel
 import moe.shizuku.manager.module.ModuleManager
@@ -74,6 +76,7 @@ import moe.shizuku.manager.ui.UiSettings
 import moe.shizuku.manager.ui.ksu.component.FloatingBottomBar
 import moe.shizuku.manager.ui.ksu.component.FloatingBottomBarItem
 import moe.shizuku.manager.utils.EnvironmentUtils
+import moe.shizuku.manager.utils.StatusNotificationHelper
 import rikka.lifecycle.Status
 import rikka.lifecycle.viewModels
 import rikka.shizuku.Shizuku
@@ -94,6 +97,12 @@ abstract class HomeActivity : AppActivity() {
         checkServerStatus()
         appsModel.load()
         ModuleManager.triggerEnabledServicesAsync(this)
+        lifecycleScope.launch(Dispatchers.IO) {
+            AuthorizationManager.setRestrictNewProcess(UiSettings.restrictNewProcess)
+            if (UiSettings.verifyAppSignature) {
+                SignatureVerifier.verifyAllGranted(this@HomeActivity)
+            }
+        }
     }
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
@@ -113,6 +122,7 @@ abstract class HomeActivity : AppActivity() {
                 ShizukuSettings.setLastLaunchMode(
                     if (status.uid == 0) ShizukuSettings.LaunchMethod.ROOT else ShizukuSettings.LaunchMethod.ADB
                 )
+                StatusNotificationHelper.update(this, status)
             }
         }
 

@@ -76,6 +76,7 @@ object AuthorizationManager {
         } else {
             Shizuku.updateFlagsForUid(uid, MASK_PERMISSION, FLAG_ALLOWED)
         }
+        SignatureVerifier.record(moe.shizuku.manager.application, packageName)
     }
 
     fun revoke(packageName: String, uid: Int) {
@@ -83,6 +84,26 @@ object AuthorizationManager {
             ShizukuSystemApis.revokeRuntimePermission(packageName, Manifest.permission.API_V23, uid / 100000)
         } else {
             Shizuku.updateFlagsForUid(uid, MASK_PERMISSION, 0)
+        }
+        SignatureVerifier.remove(moe.shizuku.manager.application, packageName)
+    }
+
+    fun setRestrictNewProcess(restricted: Boolean): Boolean {
+        val binder = Shizuku.getBinder() ?: return false
+        val data = Parcel.obtain()
+        val reply = Parcel.obtain()
+        return try {
+            data.writeInterfaceToken("moe.shizuku.server.IShizukuService")
+            data.writeInt(if (restricted) 1 else 0)
+            binder.transact(ServerConstants.BINDER_TRANSACTION_setRestrictNewProcess, data, reply, 0)
+            reply.readException()
+            true
+        } catch (e: Throwable) {
+            LOGGER.w(e, "setRestrictNewProcess")
+            false
+        } finally {
+            reply.recycle()
+            data.recycle()
         }
     }
 }

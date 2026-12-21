@@ -3,6 +3,7 @@ package moe.shizuku.manager.authorization
 import android.app.Dialog
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.text.method.LinkMovementMethod
 import android.widget.TextView
@@ -13,6 +14,7 @@ import moe.shizuku.manager.R
 import moe.shizuku.manager.app.AppActivity
 import moe.shizuku.manager.databinding.ConfirmationDialogBinding
 import moe.shizuku.manager.ktx.toHtml
+import moe.shizuku.manager.ui.UiSettings
 import moe.shizuku.manager.utils.Logger.LOGGER
 import rikka.core.res.resolveColor
 import rikka.html.text.HtmlCompat
@@ -93,7 +95,13 @@ class RequestPermissionActivity : AppActivity() {
         }
 
         val binding = ConfirmationDialogBinding.inflate(layoutInflater).apply {
+            if (UiSettings.tapjackingProtection) {
+                root.filterTouchesWhenObscured = true
+                button1.filterTouchesWhenObscured = true
+                button3.filterTouchesWhenObscured = true
+            }
             button1.setOnClickListener {
+                SignatureVerifier.record(this@RequestPermissionActivity, ai.packageName)
                 setResult(uid, pid, requestCode, allowed = true, onetime = false)
                 dialog.dismiss()
             }
@@ -105,6 +113,10 @@ class RequestPermissionActivity : AppActivity() {
                     label, getString(R.string.permission_group_description)))
         }
 
+        if (UiSettings.tapjackingProtection && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            window.setHideOverlayWindows(true)
+        }
+
         dialog = MaterialAlertDialogBuilder(this)
                 .setView(binding.root)
                 .setCancelable(false)
@@ -112,5 +124,8 @@ class RequestPermissionActivity : AppActivity() {
                 .create()
         dialog.setCanceledOnTouchOutside(false)
         dialog.show()
+        if (UiSettings.tapjackingProtection && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            dialog.window?.setHideOverlayWindows(true)
+        }
     }
 }

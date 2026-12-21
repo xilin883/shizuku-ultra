@@ -89,6 +89,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     private final ShizukuClientManager clientManager;
     private final ShizukuConfigManager configManager;
     private final int managerAppId;
+    private volatile boolean restrictNewProcess = false;
 
     public ShizukuService() {
         super();
@@ -457,6 +458,13 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     }
 
     @Override
+    protected boolean isNewProcessAllowed(int callingUid) {
+        if (!restrictNewProcess) return true;
+        if (callingUid == 0 || callingUid == OsUtils.getUid()) return true;
+        return UserHandleCompat.getAppId(callingUid) == managerAppId;
+    }
+
+    @Override
     public boolean onTransact(int code, Parcel data, Parcel reply, int flags) throws RemoteException {
         //LOGGER.d("transact: code=%d, calling uid=%d", code, Binder.getCallingUid());
         if (code == ServerConstants.BINDER_TRANSACTION_getApplications) {
@@ -465,6 +473,15 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             ParcelableListSlice<PackageInfo> result = getApplications(userId);
             reply.writeNoException();
             result.writeToParcel(reply, android.os.Parcelable.PARCELABLE_WRITE_RETURN_VALUE);
+            return true;
+        } else if (code == ServerConstants.BINDER_TRANSACTION_setRestrictNewProcess) {
+            data.enforceInterface(ShizukuApiConstants.BINDER_DESCRIPTOR);
+            if (UserHandleCompat.getAppId(Binder.getCallingUid()) != managerAppId) {
+                throw new SecurityException("Caller is not manager");
+            }
+            restrictNewProcess = data.readInt() != 0;
+            LOGGER.i("setRestrictNewProcess: %s", restrictNewProcess);
+            reply.writeNoException();
             return true;
         }
         return super.onTransact(code, data, reply, flags);

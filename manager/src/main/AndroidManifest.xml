@@ -185,6 +185,21 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name=".utils.StatusNotificationReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <receiver
+            android:name=".shell.CliControlReceiver"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="xilin.shizuku.ultra.action.CLI" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name=".ShizukuManagerProvider"
             android:authorities="${applicationId}.shizuku"
